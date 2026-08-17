@@ -1,13 +1,3 @@
----
-title: VisionAI Pro
-emoji: 🔮
-colorFrom: indigo
-colorTo: purple
-sdk: gradio
-app_file: app.py
-pinned: true
-license: mit
----
 
 <div align="center">
 
