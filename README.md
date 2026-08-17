@@ -13,7 +13,6 @@
 
 ---
 
-**A single-file Python application that demonstrates 35+ AI/ML concepts** across computer vision, deep learning, NLP, traditional machine learning, vision-language models, and multi-agent AI systems — all running locally with no API keys required.
 
 [Features](#-features) · [Quick Start](#-quick-start) · [Architecture](#-architecture) · [Concepts Covered](#-concepts-covered) · [Deployment](#-deployment)
 
