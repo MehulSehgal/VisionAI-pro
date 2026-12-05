@@ -238,15 +238,24 @@ class ModelManager:
 # ═══════════════════════════════════════════════════════════════════════════════
 
 def _to_rgb(image: np.ndarray) -> np.ndarray:
+    """Normalise an input image array to contiguous uint8 RGB (H, W, 3)."""
     if image is None:
         raise ValueError("No image provided.")
-    if image.ndim == 2:
-        return cv2.cvtColor(image, cv2.COLOR_GRAY2RGB)
-    if image.shape[2] == 4:
-        return cv2.cvtColor(image, cv2.COLOR_RGBA2RGB)
-    if image.shape[2] == 3:
-        return image  # Gradio supplies RGB
-    return image
+    arr = np.asarray(image)
+    if arr.dtype != np.uint8:
+        if np.issubdtype(arr.dtype, np.floating) and arr.max() <= 1.0:
+            arr = (arr * 255.0).clip(0, 255).astype(np.uint8)
+        else:
+            arr = np.clip(arr, 0, 255).astype(np.uint8)
+    if arr.ndim == 2:
+        return cv2.cvtColor(arr, cv2.COLOR_GRAY2RGB)
+    if arr.ndim == 3 and arr.shape[2] == 1:
+        return cv2.cvtColor(arr[:, :, 0], cv2.COLOR_GRAY2RGB)
+    if arr.ndim == 3 and arr.shape[2] == 4:
+        return cv2.cvtColor(arr, cv2.COLOR_RGBA2RGB)
+    if arr.ndim == 3 and arr.shape[2] == 3:
+        return np.ascontiguousarray(arr)
+    raise ValueError(f"Unsupported image shape: {arr.shape}")
 
 def _to_pil(image: np.ndarray) -> Image.Image:
     return Image.fromarray(_to_rgb(image))
