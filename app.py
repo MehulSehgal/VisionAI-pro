@@ -252,6 +252,20 @@ def _to_pil(image: np.ndarray) -> Image.Image:
     return Image.fromarray(_to_rgb(image))
 
 
+def _format_concepts_table(rows: List[Tuple[str, str]],
+                           heading: str = "AI/ML Concepts Demonstrated",
+                           col2: str = "How It's Used") -> str:
+    """Format a Markdown table listing the AI/ML concepts demonstrated."""
+    lines = [
+        f"\n---\n### 🧠 {heading}",
+        f"| Concept | {col2} |",
+        "|---------|---------------|",
+    ]
+    for concept, usage in rows:
+        lines.append(f"| **{concept}** | {usage} |")
+    return "\n".join(lines) + "\n"
+
+
 # ═══════════════════════════════════════════════════════════════════════════════
 # 1) OBJECT DETECTION  — YOLOv8
 # Concepts: YOLO, CNNs, Loss Functions (CIoU + BCE + DFL), NMS,
@@ -288,14 +302,14 @@ def detect_objects(image: np.ndarray, confidence: float = 0.25):
         else:
             rpt += "*No objects detected above the confidence threshold.*\n"
 
-        rpt += "\n---\n### 🧠 AI/ML Concepts Demonstrated\n"
-        rpt += "| Concept | How It's Used |\n|---------|---------------|\n"
-        rpt += "| **YOLO** | Single-pass grid-based object detection |\n"
-        rpt += "| **CNNs** | CSPDarknet backbone extracts spatial features |\n"
-        rpt += "| **Loss Functions** | CIoU (localisation) + BCE (objectness) + DFL (classification) |\n"
-        rpt += "| **Non-Max Suppression** | Removes duplicate overlapping boxes |\n"
-        rpt += "| **Transfer Learning** | Pretrained on 80-class COCO dataset |\n"
-        rpt += "| **Activation Functions** | SiLU / Swish in YOLOv8 layers |\n"
+        rpt += _format_concepts_table([
+            ("YOLO", "Single-pass grid-based object detection"),
+            ("CNNs", "CSPDarknet backbone extracts spatial features"),
+            ("Loss Functions", "CIoU (localisation) + BCE (objectness) + DFL (classification)"),
+            ("Non-Max Suppression", "Removes duplicate overlapping boxes"),
+            ("Transfer Learning", "Pretrained on 80-class COCO dataset"),
+            ("Activation Functions", "SiLU / Swish in YOLOv8 layers"),
+        ])
         return annotated, rpt
     except Exception as e:
         return image, f"❌ **Error**: {e}\n\n*Install with `pip install ultralytics`*"
@@ -337,15 +351,15 @@ def segment_image(image: np.ndarray):
             name = ADE20K_CLASSES[sid] if sid < len(ADE20K_CLASSES) else f"class_{sid}"
             rpt += f"| {sid} | {name} | {cnt:,} | {cnt/total:.1%} |\n"
 
-        rpt += "\n---\n### 🧠 AI/ML Concepts Demonstrated\n"
-        rpt += "| Concept | How It's Used |\n|---------|---------------|\n"
-        rpt += "| **Semantic Segmentation** | Per-pixel classification (150 classes) |\n"
-        rpt += "| **U-Net / Encoder-Decoder** | Hierarchical encoder → MLP decoder |\n"
-        rpt += "| **Skip Connections** | Multi-scale feature fusion |\n"
-        rpt += "| **Transformer Encoder** | Self-attention over spatial patches |\n"
-        rpt += "| **Bilinear Upsampling** | Restores full spatial resolution |\n"
-        rpt += "| **Softmax + Argmax** | Per-pixel class assignment |\n"
-        rpt += "| **Transfer Learning** | Pretrained on ADE20K (150 classes) |\n"
+        rpt += _format_concepts_table([
+            ("Semantic Segmentation", "Per-pixel classification (150 classes)"),
+            ("U-Net / Encoder-Decoder", "Hierarchical encoder → MLP decoder"),
+            ("Skip Connections", "Multi-scale feature fusion"),
+            ("Transformer Encoder", "Self-attention over spatial patches"),
+            ("Bilinear Upsampling", "Restores full spatial resolution"),
+            ("Softmax + Argmax", "Per-pixel class assignment"),
+            ("Transfer Learning", "Pretrained on ADE20K (150 classes)"),
+        ])
         return colour_seg, overlay, rpt
     except Exception as e:
         return image, image, f"❌ **Error**: {e}"
@@ -413,13 +427,13 @@ def vision_assistant(image: np.ndarray):
         rpt += f"- **Contrast (σ)**: {contrast:.1f}\n"
         rpt += f"- **Edge Density**: {edge_pct:.1f}%\n"
 
-        rpt += "\n---\n### 🧠 AI/ML Concepts Demonstrated\n"
-        rpt += "| Concept | How It's Used |\n|---------|---------------|\n"
-        rpt += "| **Face Detection** | Haar cascade sliding-window classifier |\n"
-        rpt += "| **Emotion Recognition** | CNN classifier (Transfer Learning) |\n"
-        rpt += "| **Image Processing** | Grayscale conversion, Canny edge detection |\n"
-        rpt += "| **Activation Functions** | ReLU/GELU in emotion CNN layers |\n"
-        rpt += "| **Classification** | Softmax output for emotion probabilities |\n"
+        rpt += _format_concepts_table([
+            ("Face Detection", "Haar cascade sliding-window classifier"),
+            ("Emotion Recognition", "CNN classifier (Transfer Learning)"),
+            ("Image Processing", "Grayscale conversion, Canny edge detection"),
+            ("Activation Functions", "ReLU/GELU in emotion CNN layers"),
+            ("Classification", "Softmax output for emotion probabilities"),
+        ])
         return annotated, rpt
     except Exception as e:
         return image, f"❌ **Error**: {e}"
@@ -473,16 +487,16 @@ def clip_analyze(image: np.ndarray, labels: str, query_text: str):
             badge = "🟢 High" if sim > 0.25 else ("🟡 Moderate" if sim > 0.15 else "🔴 Low")
             sim_rpt = f"**Similarity** to *\"{query_text}\"*: **{sim:.4f}** {badge}"
 
-        rpt += "\n---\n### 🧠 AI/ML Concepts Demonstrated\n"
-        rpt += "| Concept | How It's Used |\n|---------|---------------|\n"
-        rpt += "| **CLIP** | Contrastive Language-Image Pretraining |\n"
-        rpt += "| **Zero-shot Classification** | No fine-tuning for the target labels |\n"
-        rpt += "| **Cross-Attention** | Image ↔ text embedding alignment |\n"
-        rpt += "| **Contrastive Loss** | Trained via InfoNCE on 400 M pairs |\n"
-        rpt += "| **Vision-Language Model** | Joint vision+language understanding |\n"
-        rpt += "| **Prompt Engineering** | Label phrasing affects accuracy |\n"
-        rpt += "| **ViT Encoder** | Image encoder uses Vision Transformer |\n"
-        rpt += "| **Cosine Similarity** | Measures image-text alignment |\n"
+        rpt += _format_concepts_table([
+            ("CLIP", "Contrastive Language-Image Pretraining"),
+            ("Zero-shot Classification", "No fine-tuning for the target labels"),
+            ("Cross-Attention", "Image ↔ text embedding alignment"),
+            ("Contrastive Loss", "Trained via InfoNCE on 400 M pairs"),
+            ("Vision-Language Model", "Joint vision+language understanding"),
+            ("Prompt Engineering", "Label phrasing affects accuracy"),
+            ("ViT Encoder", "Image encoder uses Vision Transformer"),
+            ("Cosine Similarity", "Measures image-text alignment"),
+        ])
         return top, rpt, sim_rpt
     except Exception as e:
         return f"❌ {e}", "", ""
@@ -517,15 +531,15 @@ def vit_classify(image: np.ndarray):
         top_label = model.config.id2label[top5.indices[0].item()]
         summary = f"**🏆 Prediction**: {top_label} ({top5.values[0].item():.2%})"
 
-        rpt += "\n---\n### 🧠 AI/ML Concepts Demonstrated\n"
-        rpt += "| Concept | How It's Used |\n|---------|---------------|\n"
-        rpt += "| **Vision Transformer** | Image split into 16×16 patches |\n"
-        rpt += "| **Self-Attention** | Each patch attends to every other patch |\n"
-        rpt += "| **Multi-Head Attention** | Parallel attention heads |\n"
-        rpt += "| **Position Embeddings** | Learnable spatial encoding |\n"
-        rpt += "| **[CLS] Token** | Aggregated representation for classification |\n"
-        rpt += "| **Softmax** | Probability distribution over 1 000 classes |\n"
-        rpt += "| **Transfer Learning** | Pretrained on ImageNet-21k |\n"
+        rpt += _format_concepts_table([
+            ("Vision Transformer", "Image split into 16×16 patches"),
+            ("Self-Attention", "Each patch attends to every other patch"),
+            ("Multi-Head Attention", "Parallel attention heads"),
+            ("Position Embeddings", "Learnable spatial encoding"),
+            ("[CLS] Token", "Aggregated representation for classification"),
+            ("Softmax", "Probability distribution over 1 000 classes"),
+            ("Transfer Learning", "Pretrained on ImageNet-21k"),
+        ])
         return summary, rpt
     except Exception as e:
         return f"❌ {e}", ""
@@ -825,14 +839,14 @@ def nlp_analysis(image: np.ndarray, user_description: str = ""):
         else:
             rpt += "*Need ≥2 unique words for embedding analysis.*\n"
 
-        rpt += "\n---\n### 🧠 AI/ML Concepts Demonstrated\n"
-        rpt += "| Concept | How It's Used |\n|---------|---------------|\n"
-        rpt += "| **Word Embeddings** | CLIP text encoder → 512-d vectors |\n"
-        rpt += "| **N-gram Models** | Unigram, bigram, trigram frequency |\n"
-        rpt += "| **Context Capturing** | Cosine similarity between word vectors |\n"
-        rpt += "| **Tokenisation** | Splitting text into word tokens |\n"
-        rpt += "| **Prompt Engineering** | Crafting descriptive prompts for CLIP |\n"
-        rpt += "| **Zero-shot** | Auto-description without fine-tuning |\n"
+        rpt += _format_concepts_table([
+            ("Word Embeddings", "CLIP text encoder → 512-d vectors"),
+            ("N-gram Models", "Unigram, bigram, trigram frequency"),
+            ("Context Capturing", "Cosine similarity between word vectors"),
+            ("Tokenisation", "Splitting text into word tokens"),
+            ("Prompt Engineering", "Crafting descriptive prompts for CLIP"),
+            ("Zero-shot", "Auto-description without fine-tuning"),
+        ])
         return rpt
     except Exception as e:
         return f"❌ **Error**: {e}"
@@ -1129,11 +1143,11 @@ def process_video(video_path: str):
             for obj, cnt in sorted(obj_freq.items(), key=lambda x: -x[1]):
                 rpt += f"| {obj} | {cnt} |\n"
 
-        rpt += "\n---\n### 🧠 AI/ML Concepts Demonstrated\n"
-        rpt += "| Concept | How It's Used |\n|---------|---------------|\n"
-        rpt += "| **Video Understanding** | Frame-by-frame temporal analysis |\n"
-        rpt += "| **YOLO** | Real-time detection per sampled frame |\n"
-        rpt += "| **Temporal Analysis** | Object frequency across time |\n"
+        rpt += _format_concepts_table([
+            ("Video Understanding", "Frame-by-frame temporal analysis"),
+            ("YOLO", "Real-time detection per sampled frame"),
+            ("Temporal Analysis", "Object frequency across time"),
+        ])
         return rpt, out_path
     except Exception as e:
         return f"❌ {e}", None
