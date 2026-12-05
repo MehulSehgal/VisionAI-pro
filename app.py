@@ -87,7 +87,15 @@ warnings.filterwarnings("ignore")
 logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(message)s")
 logger = logging.getLogger("VisionAI")
 
-DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
+def _get_device() -> str:
+    if torch.cuda.is_available():
+        return "cuda"
+    if hasattr(torch.backends, "mps") and torch.backends.mps.is_available():
+        return "mps"
+    return "cpu"
+
+
+DEVICE = _get_device()
 
 # Model identifiers (all open-source, no API keys required)
 YOLO_MODEL_ID = "yolov8n.pt"
@@ -203,10 +211,11 @@ class ModelManager:
     def get_emotion(cls):
         if "emotion" not in cls._cache:
             from transformers import pipeline
+            pipe_device = 0 if DEVICE == "cuda" else (-1 if DEVICE == "cpu" else DEVICE)
             cls._cache["emotion"] = pipeline(
                 "image-classification",
                 model="dima806/facial_emotions_image_detection",
-                device=0 if DEVICE == "cuda" else -1,
+                device=pipe_device,
             )
             logger.info("✅ Emotion model loaded")
         return cls._cache["emotion"]
