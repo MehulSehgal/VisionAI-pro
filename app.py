@@ -63,6 +63,7 @@ License: MIT
 # ═══════════════════════════════════════════════════════════════════════════════
 
 import os
+import re
 import sys
 import json
 import time
@@ -844,7 +845,7 @@ def nlp_analysis(image: np.ndarray, user_description: str = ""):
                           .replace("a ", "") for i in top3]
             user_description = f"This image shows {', '.join(desc_parts)}"
 
-        words = user_description.lower().split()
+        words = re.findall(r"[a-z0-9']+", user_description.lower())
 
         rpt  = "# 📝 NLP & Text Analysis\n\n"
         rpt += f"**Description**: *{user_description}*\n\n"
