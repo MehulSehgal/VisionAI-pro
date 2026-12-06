@@ -1146,7 +1146,7 @@ def run_multi_agent(image: np.ndarray):
 # Concepts: Video Analysis, Temporal Object Detection, Frame Sampling
 # ═══════════════════════════════════════════════════════════════════════════════
 
-def process_video(video_path: str):
+def process_video(video_path: str, confidence: float = 0.30, max_seconds: int = 15):
     """Analyse a video with frame-by-frame YOLO detection."""
     try:
         if not video_path:
@@ -1168,7 +1168,7 @@ def process_video(video_path: str):
         writer   = cv2.VideoWriter(out_path, cv2.VideoWriter_fourcc(*"mp4v"), fps, (w, h))
         obj_freq = defaultdict(int)
         idx, analysed = 0, 0
-        max_frames = min(total, fps * 15)  # cap at 15 s
+        max_frames = min(total, fps * max(1, int(max_seconds)))
 
         try:
             while cap.isOpened() and idx < max_frames:
@@ -1176,7 +1176,7 @@ def process_video(video_path: str):
                 if not ok:
                     break
                 if idx % sample == 0:
-                    res = model(frame, conf=0.3, verbose=False)
+                    res = model(frame, conf=confidence, verbose=False)
                     frame = res[0].plot()
                     if res[0].boxes is not None:
                         for b in res[0].boxes:
@@ -1415,11 +1415,15 @@ def build_app():
                 with gr.Row():
                     with gr.Column(scale=1):
                         vid_in  = gr.Video(label="Upload Video")
+                        vid_conf = gr.Slider(0.10, 0.90, 0.30, step=0.05,
+                                             label="Confidence Threshold")
+                        vid_sec  = gr.Slider(5, 60, 15, step=5,
+                                             label="Max Duration (seconds)")
                         vid_btn = gr.Button("🎬 Process", variant="primary", size="lg")
                     with gr.Column(scale=1):
                         vid_rpt = gr.Markdown()
                         vid_out = gr.Video(label="Processed Video")
-                vid_btn.click(process_video, [vid_in], [vid_rpt, vid_out])
+                vid_btn.click(process_video, [vid_in, vid_conf, vid_sec], [vid_rpt, vid_out])
 
         gr.HTML("""
         <div style="text-align:center; padding:24px 0 8px; color:#888; font-size:0.88em;
