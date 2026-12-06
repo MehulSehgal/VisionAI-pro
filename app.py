@@ -1425,6 +1425,25 @@ def build_app():
                         vid_out = gr.Video(label="Processed Video")
                 vid_btn.click(process_video, [vid_in, vid_conf, vid_sec], [vid_rpt, vid_out])
 
+        with gr.Accordion("⚙️ System & Model Cache", open=False):
+            sys_status = gr.Markdown(
+                f"**Device**: `{DEVICE}` · **Loaded models**: `{', '.join(ModelManager.loaded_models()) or 'none'}`"
+            )
+            with gr.Row():
+                refresh_btn = gr.Button("🔄 Refresh Status", size="sm")
+                clear_btn   = gr.Button("🧹 Clear Model Cache", size="sm")
+
+            def _status_md():
+                loaded = ", ".join(ModelManager.loaded_models()) or "none"
+                return f"**Device**: `{DEVICE}` · **Loaded models**: `{loaded}`"
+
+            def _clear_and_status():
+                cleared = ModelManager.clear_cache()
+                return f"Cleared **{cleared}** model(s). · **Device**: `{DEVICE}` · **Loaded models**: `none`"
+
+            refresh_btn.click(_status_md, [], [sys_status])
+            clear_btn.click(_clear_and_status, [], [sys_status])
+
         gr.HTML("""
         <div style="text-align:center; padding:24px 0 8px; color:#888; font-size:0.88em;
                     border-top:1px solid rgba(255,255,255,0.08); margin-top:24px;">
