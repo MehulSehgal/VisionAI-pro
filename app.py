@@ -425,21 +425,25 @@ def vision_assistant(image: np.ndarray):
         except Exception:
             pass
 
+        img_h, img_w = image.shape[:2]
         for idx, (x, y, w, h) in enumerate(faces):
-            cv2.rectangle(annotated, (x, y), (x + w, y + h), (0, 255, 100), 2)
+            x0, y0 = max(0, int(x)), max(0, int(y))
+            x1, y1 = min(img_w, x0 + int(w)), min(img_h, y0 + int(h))
+            cv2.rectangle(annotated, (x0, y0), (x1, y1), (0, 255, 100), 2)
             emotion, conf = "N/A", 0.0
-            if emotion_pipe:
+            if emotion_pipe and x1 > x0 and y1 > y0:
                 try:
-                    crop = _to_pil(image[y:y + h, x:x + w])
+                    crop = _to_pil(image[y0:y1, x0:x1])
                     res  = emotion_pipe(crop)
                     emotion, conf = res[0]["label"], res[0]["score"]
                 except Exception:
                     pass
             label = f"{emotion} {conf:.0%}"
-            cv2.putText(annotated, label, (x, y - 8),
+            text_y = y0 - 8 if y0 >= 22 else y1 + 18
+            cv2.putText(annotated, label, (x0, min(img_h - 4, text_y)),
                         cv2.FONT_HERSHEY_SIMPLEX, 0.55, (0, 255, 100), 2)
             face_data.append({"id": idx + 1, "emotion": emotion,
-                              "conf": f"{conf:.2%}", "pos": f"({x},{y},{w},{h})"})
+                              "conf": f"{conf:.2%}", "pos": f"({x0},{y0},{x1-x0},{y1-y0})"})
 
         # Scene statistics
         brightness = np.mean(gray)
