@@ -1162,28 +1162,31 @@ def process_video(video_path: str):
         total  = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
         sample = max(1, fps // 3)
 
-        out_path = os.path.join(tempfile.gettempdir(), "visionai_output.mp4")
+        tmp_file = tempfile.NamedTemporaryFile(suffix=".mp4", delete=False)
+        out_path = tmp_file.name
+        tmp_file.close()
         writer   = cv2.VideoWriter(out_path, cv2.VideoWriter_fourcc(*"mp4v"), fps, (w, h))
         obj_freq = defaultdict(int)
         idx, analysed = 0, 0
         max_frames = min(total, fps * 15)  # cap at 15 s
 
-        while cap.isOpened() and idx < max_frames:
-            ok, frame = cap.read()
-            if not ok:
-                break
-            if idx % sample == 0:
-                res = model(frame, conf=0.3, verbose=False)
-                frame = res[0].plot()
-                if res[0].boxes is not None:
-                    for b in res[0].boxes:
-                        obj_freq[model.names[int(b.cls[0])]] += 1
-                analysed += 1
-            writer.write(frame)
-            idx += 1
-
-        cap.release()
-        writer.release()
+        try:
+            while cap.isOpened() and idx < max_frames:
+                ok, frame = cap.read()
+                if not ok:
+                    break
+                if idx % sample == 0:
+                    res = model(frame, conf=0.3, verbose=False)
+                    frame = res[0].plot()
+                    if res[0].boxes is not None:
+                        for b in res[0].boxes:
+                            obj_freq[model.names[int(b.cls[0])]] += 1
+                    analysed += 1
+                writer.write(frame)
+                idx += 1
+        finally:
+            cap.release()
+            writer.release()
 
         rpt  = "# 🎬 Video Understanding\n\n"
         rpt += f"**Resolution**: {w}×{h} · **FPS**: {fps} · "
