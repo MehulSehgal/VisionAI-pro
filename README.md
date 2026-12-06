@@ -334,7 +334,7 @@ docker run -p 7860:7860 visionai-pro
 | Python | 3.9+ |
 | RAM | 4 GB (8 GB recommended) |
 | Disk | ~2 GB (model downloads) |
-| GPU | Optional (runs on CPU) |
+| GPU | Optional (supports CUDA, Apple Silicon MPS, or CPU) |
 
 ---
 
@@ -359,7 +359,15 @@ Available endpoints:
 | `/api/nn_demo` | Neural Net Demo | Image | string |
 | `/api/nlp_analysis` | NLP Analysis | Image, string | string |
 | `/api/run_multi_agent` | Multi-Agent | Image | string |
-| `/api/process_video` | Video Analysis | Video | string, Video |
+| `/api/process_video` | Video Analysis | Video, float, int | string, Video |
+
+---
+
+## 🧪 Running Tests
+
+```bash
+python -m unittest discover -s tests -v
+```
 
 ---
 
