@@ -492,7 +492,13 @@ def clip_analyze(image: np.ndarray, labels: str, query_text: str):
         pil   = _to_pil(image)
         model, proc = ModelManager.get_clip()
 
-        candidates = [c.strip() for c in labels.split(",") if c.strip()]
+        seen_labels = set()
+        candidates = []
+        for raw in (labels or "").split(","):
+            lbl = raw.strip()
+            if lbl and lbl.lower() not in seen_labels:
+                seen_labels.add(lbl.lower())
+                candidates.append(lbl)
         if not candidates:
             return "⚠️ Enter comma-separated labels.", "", ""
 
