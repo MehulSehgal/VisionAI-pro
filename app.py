@@ -301,10 +301,12 @@ def _format_concepts_table(rows: List[Tuple[str, str]],
 def detect_objects(image: np.ndarray, confidence: float = 0.25):
     """Run YOLOv8 object detection and return annotated image + report."""
     try:
+        t0 = time.perf_counter()
         image = _to_rgb(image)
         model = ModelManager.get_yolo()
         results = model(image, conf=confidence, verbose=False)
         annotated = results[0].plot()
+        elapsed_ms = (time.perf_counter() - t0) * 1000
 
         boxes = results[0].boxes
         dets = []
@@ -319,7 +321,7 @@ def detect_objects(image: np.ndarray, confidence: float = 0.25):
 
         rpt  = "# 🎯 Object Detection — YOLOv8\n\n"
         rpt += f"**Device**: `{DEVICE}` · **Threshold**: {confidence} · "
-        rpt += f"**Detections**: {len(dets)}\n\n"
+        rpt += f"**Detections**: {len(dets)} · **Latency**: {elapsed_ms:.1f} ms\n\n"
         if dets:
             rpt += "| # | Class | Confidence | Bounding Box |\n"
             rpt += "|---|-------|-----------|-------------|\n"
