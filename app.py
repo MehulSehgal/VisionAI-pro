@@ -155,6 +155,23 @@ class ModelManager:
 
     _cache: Dict[str, Any] = {}
 
+    @classmethod
+    def loaded_models(cls) -> List[str]:
+        """Return the keys of all currently cached models."""
+        return sorted(cls._cache.keys())
+
+    @classmethod
+    def clear_cache(cls) -> int:
+        """Release cached models and free GPU/MPS memory where available."""
+        count = len(cls._cache)
+        cls._cache.clear()
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+        elif hasattr(torch, "mps") and hasattr(torch.mps, "empty_cache"):
+            torch.mps.empty_cache()
+        logger.info("🧹 Cleared %d cached model(s)", count)
+        return count
+
     # ── YOLOv8 (Object Detection) ────────────────────────────────────────
     @classmethod
     def get_yolo(cls):
