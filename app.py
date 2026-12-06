@@ -352,6 +352,7 @@ def detect_objects(image: np.ndarray, confidence: float = 0.25):
 def segment_image(image: np.ndarray):
     """Segment the image and return colour map, overlay, and report."""
     try:
+        t0 = time.perf_counter()
         image = _to_rgb(image)
         pil   = _to_pil(image)
         model, proc = ModelManager.get_segmentation()
@@ -363,19 +364,26 @@ def segment_image(image: np.ndarray):
         upsampled = F.interpolate(logits, size=pil.size[::-1],
                                   mode="bilinear", align_corners=False)
         seg_map = upsampled.argmax(dim=1)[0].cpu().numpy()       # (H, W)
+        elapsed_ms = (time.perf_counter() - t0) * 1000
 
         colour_seg = PALETTE[seg_map % len(PALETTE)]
         overlay = cv2.addWeighted(image, 0.45, colour_seg.astype(np.uint8), 0.55, 0)
 
         unique, counts = np.unique(seg_map, return_counts=True)
         total = seg_map.size
+        ranked = sorted(zip(unique, counts), key=lambda x: -x[1])
+        top3 = ", ".join(
+            f"{ADE20K_CLASSES[s] if s < len(ADE20K_CLASSES) else f'class_{s}'} ({c/total:.1%})"
+            for s, c in ranked[:3]
+        )
 
         rpt  = "# 🎨 Semantic Segmentation — Segformer\n\n"
         rpt += f"**Resolution**: {seg_map.shape[1]}×{seg_map.shape[0]} · "
-        rpt += f"**Segments**: {len(unique)}\n\n"
+        rpt += f"**Segments**: {len(unique)} · **Latency**: {elapsed_ms:.1f} ms\n"
+        rpt += f"**Dominant classes**: {top3}\n\n"
         rpt += "| Segment | Class | Pixels | Coverage |\n"
         rpt += "|---------|-------|--------|----------|\n"
-        for sid, cnt in sorted(zip(unique, counts), key=lambda x: -x[1])[:12]:
+        for sid, cnt in ranked[:12]:
             name = ADE20K_CLASSES[sid] if sid < len(ADE20K_CLASSES) else f"class_{sid}"
             rpt += f"| {sid} | {name} | {cnt:,} | {cnt/total:.1%} |\n"
 
