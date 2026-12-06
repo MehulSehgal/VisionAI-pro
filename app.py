@@ -921,6 +921,7 @@ class AgentOutput:
     findings: Dict[str, Any]
     confidence: float
     chain: List[Step]
+    duration_ms: float = 0.0
 
 
 class BaseAgent:
@@ -952,11 +953,13 @@ class BaseAgent:
         return 0.85 if ok else 0.3
 
     def run(self, image) -> AgentOutput:
+        t0 = time.perf_counter()
         self.observe(image)
         self.think()
         findings = self.act(image)
         conf = self.reflect(findings)
-        return AgentOutput(self.name, findings, conf, self.chain)
+        elapsed_ms = (time.perf_counter() - t0) * 1000
+        return AgentOutput(self.name, findings, conf, self.chain, elapsed_ms)
 
 
 class YOLOAgent(BaseAgent):
@@ -1070,7 +1073,7 @@ class Orchestrator:
                 rpt += "|------|-------|--------|--------|\n"
                 for i, s in enumerate(out.chain, 1):
                     rpt += f"| {i} | {s.phase.value} | {s.text} | {s.result or '—'} |\n"
-                rpt += f"\n**Confidence**: {out.confidence:.0%}\n\n"
+                rpt += f"\n**Confidence**: {out.confidence:.0%} · **Time**: {out.duration_ms:.1f} ms\n\n"
             except Exception as e:
                 rpt += f"### ⚠️ {agent.name} — Error: {e}\n\n"
 
