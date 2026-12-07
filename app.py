@@ -166,11 +166,14 @@ class ModelManager:
         """Release cached models and free GPU/MPS memory where available."""
         count = len(cls._cache)
         cls._cache.clear()
-        if torch.cuda.is_available():
-            torch.cuda.empty_cache()
-        elif hasattr(torch, "mps") and hasattr(torch.mps, "empty_cache"):
-            torch.mps.empty_cache()
-        logger.info("🧹 Cleared %d cached model(s)", count)
+        try:
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
+            elif hasattr(torch, "mps") and hasattr(torch.mps, "empty_cache"):
+                torch.mps.empty_cache()
+        except RuntimeError:
+            pass
+        logger.info("Cleared %d cached model(s)", count)
         return count
 
     # ── YOLOv8 (Object Detection) ────────────────────────────────────────
