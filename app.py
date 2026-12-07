@@ -1212,244 +1212,264 @@ def process_video(video_path: str, confidence: float = 0.30, max_seconds: int = 
 # ═══════════════════════════════════════════════════════════════════════════════
 
 CUSTOM_CSS = """
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-
-* { font-family: 'Inter', sans-serif !important; }
-
 .gradio-container {
-    max-width: 1280px !important;
+    max-width: 1240px !important;
     margin: 0 auto !important;
+    padding-top: 16px !important;
 }
-.hero-banner {
-    text-align: center;
-    padding: 32px 16px 24px;
-    border-radius: 16px;
+.studio-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    padding: 16px 4px 18px;
     margin-bottom: 12px;
-    background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
-    color: white;
+    border-bottom: 1px solid var(--border-color-primary, #e5e7eb);
 }
-.hero-banner h1 {
-    font-size: 2.6em;
-    font-weight: 800;
+.studio-header h1 {
+    font-size: 1.65rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
     margin: 0;
-    background: linear-gradient(90deg, #a78bfa, #818cf8, #6ee7b7);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+    line-height: 1.2;
 }
-.hero-banner p {
-    margin: 8px 0 0;
+.studio-header p {
+    margin: 6px 0 0;
+    font-size: 0.92rem;
+    opacity: 0.75;
+}
+.runtime-pill {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.78rem;
+    padding: 4px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border-color-primary, #d1d5db);
     opacity: 0.85;
-    font-size: 1.05em;
+    white-space: nowrap;
 }
-.concept-badge {
-    display: inline-block;
-    background: rgba(139, 92, 246, 0.15);
-    color: #a78bfa;
-    padding: 3px 10px;
-    border-radius: 20px;
-    font-size: 0.78em;
-    margin: 2px;
-    border: 1px solid rgba(139, 92, 246, 0.25);
+.tab-intro {
+    margin-bottom: 10px;
+}
+.tab-intro h3 {
+    margin: 0 0 2px;
+    font-size: 1.05rem;
+    font-weight: 600;
+}
+.tab-intro p {
+    margin: 0;
+    font-size: 0.88rem;
+    opacity: 0.72;
 }
 footer { display: none !important; }
 """
 
-BADGE_HTML = """
-<div style="text-align:center; margin-top:6px;">
-    <span class="concept-badge">YOLO</span>
-    <span class="concept-badge">CLIP</span>
-    <span class="concept-badge">ViT</span>
-    <span class="concept-badge">U-Net</span>
-    <span class="concept-badge">CNNs</span>
-    <span class="concept-badge">Transformers</span>
-    <span class="concept-badge">Self-Attention</span>
-    <span class="concept-badge">Cross-Attention</span>
-    <span class="concept-badge">SVM</span>
-    <span class="concept-badge">Random Forest</span>
-    <span class="concept-badge">Backpropagation</span>
-    <span class="concept-badge">Dropout</span>
-    <span class="concept-badge">BatchNorm</span>
-    <span class="concept-badge">RAG</span>
-    <span class="concept-badge">Multi-Agent</span>
-    <span class="concept-badge">ReAct</span>
-    <span class="concept-badge">CoT</span>
-    <span class="concept-badge">NLP</span>
-</div>
-"""
-
 
 def build_app():
-    with gr.Blocks(title="VisionAI Pro", css=CUSTOM_CSS,
-                   theme=gr.themes.Soft(primary_hue="violet",
-                                        secondary_hue="indigo")) as app:
+    theme = gr.themes.Default(
+        primary_hue="blue",
+        secondary_hue="slate",
+        neutral_hue="slate",
+        radius_size="md",
+        font=[gr.themes.GoogleFont("Inter"), "system-ui", "sans-serif"],
+        font_mono=[gr.themes.GoogleFont("JetBrains Mono"), "ui-monospace", "monospace"],
+    )
+    with gr.Blocks(title="VisionAI Pro", css=CUSTOM_CSS, theme=theme) as app:
 
         gr.HTML(f"""
-        <div class="hero-banner">
-            <h1>🔮 VisionAI Pro</h1>
-            <p>Comprehensive Computer Vision &amp; AI Analysis Platform</p>
-            <p style="font-size:0.88em; opacity:0.7; margin-top:12px;">
-                Object Detection · Segmentation · CLIP · ViT · Multi-Agent AI · NLP · Traditional ML
-            </p>
+        <div class="studio-header">
+            <div>
+                <h1>VisionAI Pro</h1>
+                <p>Multi-model computer vision, vision-language, and ML analysis workbench</p>
+            </div>
+            <div class="runtime-pill">Device: {DEVICE.upper()} · Local Inference</div>
         </div>
-        {BADGE_HTML}
         """)
 
         with gr.Tabs():
             # ── Tab 1: Object Detection ──
-            with gr.Tab("🎯 Detection"):
-                gr.Markdown("### YOLOv8 Object Detection\nLocate and classify objects with a single neural-network pass.")
-                with gr.Row():
-                    with gr.Column(scale=1):
-                        d_img = gr.Image(label="Upload Image", type="numpy")
+            with gr.Tab("Object Detection"):
+                gr.Markdown(
+                    "<div class='tab-intro'><h3>YOLOv8 Object Detection</h3>"
+                    "<p>Single-pass bounding box localization and class scoring across 80 COCO categories.</p></div>"
+                )
+                with gr.Row(equal_height=False):
+                    with gr.Column(scale=5):
+                        d_img = gr.Image(label="Input Image", type="numpy")
                         d_conf = gr.Slider(0.10, 0.90, 0.25, step=0.05,
                                            label="Confidence Threshold")
-                        d_btn = gr.Button("🔍 Detect", variant="primary", size="lg")
-                    with gr.Column(scale=1):
-                        d_out = gr.Image(label="Detections")
-                        d_rpt = gr.Markdown()
+                        d_btn = gr.Button("Run Detection", variant="primary")
+                    with gr.Column(scale=7):
+                        d_out = gr.Image(label="Annotated Output")
+                        d_rpt = gr.Markdown("*Upload an image and click Run Detection to inspect detections.*")
                 d_btn.click(detect_objects, [d_img, d_conf], [d_out, d_rpt])
 
             # ── Tab 2: Segmentation ──
-            with gr.Tab("🎨 Segmentation"):
-                gr.Markdown("### Semantic Segmentation (Segformer)\nPixel-level scene understanding using a Transformer encoder-decoder.")
-                with gr.Row():
-                    with gr.Column(scale=1):
-                        s_img = gr.Image(label="Upload Image", type="numpy")
-                        s_btn = gr.Button("🎨 Segment", variant="primary", size="lg")
-                    with gr.Column(scale=1):
-                        s_cm  = gr.Image(label="Segmentation Map")
-                        s_ov  = gr.Image(label="Overlay")
-                        s_rpt = gr.Markdown()
+            with gr.Tab("Segmentation"):
+                gr.Markdown(
+                    "<div class='tab-intro'><h3>Semantic Segmentation (Segformer)</h3>"
+                    "<p>Per-pixel scene parsing across 150 ADE20K classes using a hierarchical transformer encoder.</p></div>"
+                )
+                with gr.Row(equal_height=False):
+                    with gr.Column(scale=5):
+                        s_img = gr.Image(label="Input Image", type="numpy")
+                        s_btn = gr.Button("Run Segmentation", variant="primary")
+                    with gr.Column(scale=7):
+                        with gr.Row():
+                            s_cm = gr.Image(label="Class Mask")
+                            s_ov = gr.Image(label="Overlay")
+                        s_rpt = gr.Markdown("*Upload an image and click Run Segmentation to view pixel coverage.*")
                 s_btn.click(segment_image, [s_img], [s_cm, s_ov, s_rpt])
 
-            # ── Tab 3: Vision Assistant ──
-            with gr.Tab("👁️ Vision Assistant"):
-                gr.Markdown("### Face Detection + Emotion Recognition\nDetect faces and recognise emotions in real time.")
-                with gr.Row():
-                    with gr.Column(scale=1):
-                        v_img = gr.Image(label="Upload Image", type="numpy")
-                        v_btn = gr.Button("👁️ Analyse", variant="primary", size="lg")
-                    with gr.Column(scale=1):
-                        v_out = gr.Image(label="Annotated")
-                        v_rpt = gr.Markdown()
+            # ── Tab 3: Face & Emotion ──
+            with gr.Tab("Face & Emotion"):
+                gr.Markdown(
+                    "<div class='tab-intro'><h3>Face Detection &amp; Emotion Recognition</h3>"
+                    "<p>Haar cascade face localization paired with CNN emotion classification and scene statistics.</p></div>"
+                )
+                with gr.Row(equal_height=False):
+                    with gr.Column(scale=5):
+                        v_img = gr.Image(label="Input Image", type="numpy")
+                        v_btn = gr.Button("Analyze Faces", variant="primary")
+                    with gr.Column(scale=7):
+                        v_out = gr.Image(label="Annotated Output")
+                        v_rpt = gr.Markdown("*Upload a portrait or group photo to detect faces and expressions.*")
                 v_btn.click(vision_assistant, [v_img], [v_out, v_rpt])
 
             # ── Tab 4: CLIP ──
-            with gr.Tab("🔗 CLIP"):
-                gr.Markdown("### CLIP Vision-Language Analysis\nZero-shot classification + image-text similarity — no fine-tuning required.")
-                with gr.Row():
-                    with gr.Column(scale=1):
-                        c_img = gr.Image(label="Upload Image", type="numpy")
-                        c_lab = gr.Textbox(label="Labels (comma-separated)",
+            with gr.Tab("CLIP Zero-Shot"):
+                gr.Markdown(
+                    "<div class='tab-intro'><h3>CLIP Vision-Language Alignment</h3>"
+                    "<p>Zero-shot label ranking and image-text cosine similarity with no task-specific fine-tuning.</p></div>"
+                )
+                with gr.Row(equal_height=False):
+                    with gr.Column(scale=5):
+                        c_img = gr.Image(label="Input Image", type="numpy")
+                        c_lab = gr.Textbox(label="Candidate Labels (comma-separated)",
                                            value="cat, dog, bird, car, building, person, food, nature")
-                        c_txt = gr.Textbox(label="Text for similarity (optional)",
-                                           placeholder="A beautiful sunset over the ocean")
-                        c_btn = gr.Button("🔗 Analyse", variant="primary", size="lg")
-                    with gr.Column(scale=1):
-                        c_top = gr.Markdown()
+                        c_txt = gr.Textbox(label="Similarity Query (optional)",
+                                           placeholder="A street scene at dusk")
+                        c_btn = gr.Button("Run CLIP Analysis", variant="primary")
+                    with gr.Column(scale=7):
+                        c_top = gr.Markdown("*Upload an image and enter candidate labels to score.*")
                         c_rpt = gr.Markdown()
                         c_sim = gr.Markdown()
                 c_btn.click(clip_analyze, [c_img, c_lab, c_txt], [c_top, c_rpt, c_sim])
 
             # ── Tab 5: ViT ──
-            with gr.Tab("🏷️ ViT"):
-                gr.Markdown("### Vision Transformer Classification\n1 000-class ImageNet classification powered by self-attention.")
-                with gr.Row():
-                    with gr.Column(scale=1):
-                        t_img = gr.Image(label="Upload Image", type="numpy")
-                        t_btn = gr.Button("🏷️ Classify", variant="primary", size="lg")
-                    with gr.Column(scale=1):
-                        t_top = gr.Markdown()
+            with gr.Tab("ViT Classifier"):
+                gr.Markdown(
+                    "<div class='tab-intro'><h3>Vision Transformer (ViT) Classification</h3>"
+                    "<p>1,000-class ImageNet classification using 16x16 patch embeddings and self-attention.</p></div>"
+                )
+                with gr.Row(equal_height=False):
+                    with gr.Column(scale=5):
+                        t_img = gr.Image(label="Input Image", type="numpy")
+                        t_btn = gr.Button("Classify Image", variant="primary")
+                    with gr.Column(scale=7):
+                        t_top = gr.Markdown("*Upload an image to view top-5 ImageNet predictions.*")
                         t_rpt = gr.Markdown()
                 t_btn.click(vit_classify, [t_img], [t_top, t_rpt])
 
             # ── Tab 6: ML Pipeline ──
-            with gr.Tab("📊 ML Pipeline"):
-                gr.Markdown("### Traditional ML Classifier Comparison\nExtract CNN features → PCA → compare SVM, Decision Tree, Random Forest, Logistic Regression.")
-                with gr.Row():
-                    with gr.Column(scale=1):
-                        m_img = gr.Image(label="Upload Image", type="numpy")
-                        m_btn = gr.Button("📊 Run Pipeline", variant="primary", size="lg")
-                    with gr.Column(scale=1):
-                        m_rpt = gr.Markdown()
+            with gr.Tab("ML Pipeline"):
+                gr.Markdown(
+                    "<div class='tab-intro'><h3>Traditional ML Benchmark</h3>"
+                    "<p>Extract ResNet-18 embeddings, apply PCA, and compare SVM, Random Forest, Decision Tree, and Logistic Regression.</p></div>"
+                )
+                with gr.Row(equal_height=False):
+                    with gr.Column(scale=5):
+                        m_img = gr.Image(label="Input Image", type="numpy")
+                        m_btn = gr.Button("Run ML Benchmark", variant="primary")
+                    with gr.Column(scale=7):
+                        m_rpt = gr.Markdown("*Upload an image to run feature extraction and classifier comparison.*")
                 m_btn.click(ml_pipeline, [m_img], [m_rpt])
 
             # ── Tab 7: Neural Network ──
-            with gr.Tab("🧪 Neural Net"):
-                gr.Markdown("### Custom CNN — Architecture, Backpropagation & Training\nExplore convolution, batch norm, dropout, activation functions, and gradient-based optimisation.")
-                with gr.Row():
-                    with gr.Column(scale=1):
-                        n_img = gr.Image(label="Upload Image", type="numpy")
-                        n_btn = gr.Button("🧪 Run Demo", variant="primary", size="lg")
-                    with gr.Column(scale=1):
-                        n_rpt = gr.Markdown()
+            with gr.Tab("CNN Inspector"):
+                gr.Markdown(
+                    "<div class='tab-intro'><h3>Custom CNN Architecture &amp; Training</h3>"
+                    "<p>Inspect layer shapes, parameter counts, activation statistics, and a live backpropagation step.</p></div>"
+                )
+                with gr.Row(equal_height=False):
+                    with gr.Column(scale=5):
+                        n_img = gr.Image(label="Input Image", type="numpy")
+                        n_btn = gr.Button("Inspect CNN", variant="primary")
+                    with gr.Column(scale=7):
+                        n_rpt = gr.Markdown("*Upload an image to trace a forward and backward pass.*")
                 n_btn.click(nn_demo, [n_img], [n_rpt])
 
             # ── Tab 8: NLP ──
-            with gr.Tab("📝 NLP"):
-                gr.Markdown("### NLP & Text Analysis\nWord embeddings, n-gram models, and semantic similarity via CLIP text encoder.")
-                with gr.Row():
-                    with gr.Column(scale=1):
-                        l_img = gr.Image(label="Upload Image", type="numpy")
-                        l_txt = gr.Textbox(label="Description (leave blank for auto)",
+            with gr.Tab("NLP & Embeddings"):
+                gr.Markdown(
+                    "<div class='tab-intro'><h3>Tokenization, N-grams &amp; Word Embeddings</h3>"
+                    "<p>Analyze an image caption (or auto-generated description) using n-gram counts and CLIP text vectors.</p></div>"
+                )
+                with gr.Row(equal_height=False):
+                    with gr.Column(scale=5):
+                        l_img = gr.Image(label="Input Image", type="numpy")
+                        l_txt = gr.Textbox(label="Description (optional — auto-generated if blank)",
                                            placeholder="A busy street with cars and pedestrians")
-                        l_btn = gr.Button("📝 Analyse", variant="primary", size="lg")
-                    with gr.Column(scale=1):
-                        l_rpt = gr.Markdown()
+                        l_btn = gr.Button("Analyze Text", variant="primary")
+                    with gr.Column(scale=7):
+                        l_rpt = gr.Markdown("*Provide text or an image to compute n-grams and token similarities.*")
                 l_btn.click(nlp_analysis, [l_img, l_txt], [l_rpt])
 
             # ── Tab 9: Multi-Agent ──
-            with gr.Tab("🤖 Multi-Agent"):
-                gr.Markdown("### Multi-Agent AI System\n4 specialised agents · ReAct pattern · Chain of Thought · RAG · Tool Use · Improvement Loops")
-                with gr.Row():
-                    with gr.Column(scale=1):
-                        a_img = gr.Image(label="Upload Image", type="numpy")
-                        a_btn = gr.Button("🤖 Launch Agents", variant="primary", size="lg")
-                    with gr.Column(scale=1):
-                        a_rpt = gr.Markdown()
+            with gr.Tab("Multi-Agent"):
+                gr.Markdown(
+                    "<div class='tab-intro'><h3>Multi-Agent Orchestration</h3>"
+                    "<p>Coordinates Detection, Segmentation, CLIP, and ViT agents via a ReAct loop and cross-agent synthesis.</p></div>"
+                )
+                with gr.Row(equal_height=False):
+                    with gr.Column(scale=5):
+                        a_img = gr.Image(label="Input Image", type="numpy")
+                        a_btn = gr.Button("Run Agent Pipeline", variant="primary")
+                    with gr.Column(scale=7):
+                        a_rpt = gr.Markdown("*Upload an image to run the 4-agent analysis pipeline.*")
                 a_btn.click(run_multi_agent, [a_img], [a_rpt])
 
             # ── Tab 10: Video ──
-            with gr.Tab("🎬 Video"):
-                gr.Markdown("### Video Understanding\nFrame-by-frame object detection and temporal analysis.")
-                with gr.Row():
-                    with gr.Column(scale=1):
-                        vid_in  = gr.Video(label="Upload Video")
+            with gr.Tab("Video"):
+                gr.Markdown(
+                    "<div class='tab-intro'><h3>Video Object Tracking</h3>"
+                    "<p>Sampled frame-by-frame YOLOv8 detection with temporal frequency summary.</p></div>"
+                )
+                with gr.Row(equal_height=False):
+                    with gr.Column(scale=5):
+                        vid_in   = gr.Video(label="Input Video")
                         vid_conf = gr.Slider(0.10, 0.90, 0.30, step=0.05,
                                              label="Confidence Threshold")
                         vid_sec  = gr.Slider(5, 60, 15, step=5,
                                              label="Max Duration (seconds)")
-                        vid_btn = gr.Button("🎬 Process", variant="primary", size="lg")
-                    with gr.Column(scale=1):
-                        vid_rpt = gr.Markdown()
-                        vid_out = gr.Video(label="Processed Video")
+                        vid_btn  = gr.Button("Process Video", variant="primary")
+                    with gr.Column(scale=7):
+                        vid_out = gr.Video(label="Annotated Video")
+                        vid_rpt = gr.Markdown("*Upload a video clip and click Process Video to analyze sampled frames.*")
                 vid_btn.click(process_video, [vid_in, vid_conf, vid_sec], [vid_rpt, vid_out])
 
-        with gr.Accordion("⚙️ System & Model Cache", open=False):
+        with gr.Accordion("Runtime & Model Cache", open=False):
             sys_status = gr.Markdown(
-                f"**Device**: `{DEVICE}` · **Loaded models**: `{', '.join(ModelManager.loaded_models()) or 'none'}`"
+                f"**Device**: `{DEVICE}` · **Cached models**: `{', '.join(ModelManager.loaded_models()) or 'none'}`"
             )
             with gr.Row():
-                refresh_btn = gr.Button("🔄 Refresh Status", size="sm")
-                clear_btn   = gr.Button("🧹 Clear Model Cache", size="sm")
+                refresh_btn = gr.Button("Refresh Status", size="sm")
+                clear_btn   = gr.Button("Clear Model Cache", size="sm")
 
             def _status_md():
                 loaded = ", ".join(ModelManager.loaded_models()) or "none"
-                return f"**Device**: `{DEVICE}` · **Loaded models**: `{loaded}`"
+                return f"**Device**: `{DEVICE}` · **Cached models**: `{loaded}`"
 
             def _clear_and_status():
                 cleared = ModelManager.clear_cache()
-                return f"Cleared **{cleared}** model(s). · **Device**: `{DEVICE}` · **Loaded models**: `none`"
+                return f"Cleared {cleared} model(s). · **Device**: `{DEVICE}` · **Cached models**: `none`"
 
             refresh_btn.click(_status_md, [], [sys_status])
             clear_btn.click(_clear_and_status, [], [sys_status])
 
         gr.HTML("""
-        <div style="text-align:center; padding:24px 0 8px; color:#888; font-size:0.88em;
-                    border-top:1px solid rgba(255,255,255,0.08); margin-top:24px;">
-            🔮 <strong>VisionAI Pro</strong> — Built with PyTorch · Transformers · 
-            Ultralytics · OpenCV · Gradio<br>
-            <span style="opacity:0.6">All models run locally — no external API keys required</span>
+        <div style="text-align:center; padding:18px 0 8px; opacity:0.55; font-size:0.82rem;
+                    border-top:1px solid var(--border-color-primary, #e5e7eb); margin-top:20px;">
+            VisionAI Pro — Local inference via PyTorch, Transformers, Ultralytics, and OpenCV
         </div>
         """)
 
