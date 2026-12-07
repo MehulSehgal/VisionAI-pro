@@ -102,6 +102,9 @@ class TestUtils(unittest.TestCase):
         self.assertIsNone(out)
         self.assertIn("Please upload a video", msg)
 
+    def test_running_in_streamlit_false_by_default(self):
+        self.assertFalse(app._running_in_streamlit())
+
 
 if __name__ == "__main__":
     unittest.main()
