@@ -677,18 +677,18 @@ def ml_pipeline(image: np.ndarray):
         lr = LinearRegression().fit(X_pca, y)
         rpt += f"\n**Linear Regression R²**: {lr.score(X_pca, y):.4f}\n"
 
-        rpt += "\n---\n### 🧠 AI/ML Concepts Demonstrated\n"
-        rpt += "| Concept | How It's Used |\n|---------|---------------|\n"
-        rpt += "| **Transfer Learning** | CNN (ResNet-18) features as input |\n"
-        rpt += "| **Logistic Regression** | Sigmoid decision boundary |\n"
-        rpt += "| **SVM** | Maximum-margin classifier + kernel trick |\n"
-        rpt += "| **Decision Trees** | Recursive partitioning, Gini impurity |\n"
-        rpt += "| **Random Forests** | Bagged ensemble of decision trees |\n"
-        rpt += "| **Linear Regression** | Baseline continuous prediction |\n"
-        rpt += "| **Cross-Validation** | 5-fold unbiased evaluation |\n"
-        rpt += "| **PCA** | Dimensionality reduction (variance-preserving) |\n"
-        rpt += "| **Bias-Variance Trade-off** | Overfit vs underfit analysis |\n"
-        rpt += "| **Feature Scaling** | StandardScaler normalisation |\n"
+        rpt += _format_concepts_table([
+            ("Transfer Learning", "CNN (ResNet-18) features as input"),
+            ("Logistic Regression", "Sigmoid decision boundary"),
+            ("SVM", "Maximum-margin classifier + kernel trick"),
+            ("Decision Trees", "Recursive partitioning, Gini impurity"),
+            ("Random Forests", "Bagged ensemble of decision trees"),
+            ("Linear Regression", "Baseline continuous prediction"),
+            ("Cross-Validation", "5-fold unbiased evaluation"),
+            ("PCA", "Dimensionality reduction (variance-preserving)"),
+            ("Bias-Variance Trade-off", "Overfit vs underfit analysis"),
+            ("Feature Scaling", "StandardScaler normalisation"),
+        ])
         return rpt
     except Exception as e:
         return f"❌ **Error**: {e}"
@@ -798,18 +798,18 @@ def nn_demo(image: np.ndarray):
         rpt += "| GELU | x·Φ(x) | ≈(−0.17, ∞) | — |\n"
         rpt += "| SiLU/Swish | x·σ(x) | ≈(−0.28, ∞) | — |\n"
 
-        rpt += "\n---\n### 🧠 AI/ML Concepts Demonstrated\n"
-        rpt += "| Concept | Where |\n|---------|-------|\n"
-        rpt += "| **Perceptron** | Each FC layer is a multi-output perceptron |\n"
-        rpt += "| **Neural Network** | Multi-layer non-linear architecture |\n"
-        rpt += "| **CNNs** | Conv2d layers extract spatial hierarchies |\n"
-        rpt += "| **Backpropagation** | `loss.backward()` computes ∂L/∂w via chain rule |\n"
-        rpt += "| **Loss Function** | CrossEntropyLoss = −log(softmax) |\n"
-        rpt += "| **Activation Functions** | ReLU non-linearity after every layer |\n"
-        rpt += "| **Batch Normalisation** | Stabilises training, reduces covariate shift |\n"
-        rpt += "| **Dropout** | Randomly zeros units → reduces co-adaptation |\n"
-        rpt += "| **L2 Regularisation** | `weight_decay=1e-4` penalises large weights |\n"
-        rpt += "| **Overfitting/Underfitting** | Dropout + BN balance model capacity |\n"
+        rpt += _format_concepts_table([
+            ("Perceptron", "Each FC layer is a multi-output perceptron"),
+            ("Neural Network", "Multi-layer non-linear architecture"),
+            ("CNNs", "Conv2d layers extract spatial hierarchies"),
+            ("Backpropagation", "`loss.backward()` computes ∂L/∂w via chain rule"),
+            ("Loss Function", "CrossEntropyLoss = −log(softmax)"),
+            ("Activation Functions", "ReLU non-linearity after every layer"),
+            ("Batch Normalisation", "Stabilises training, reduces covariate shift"),
+            ("Dropout", "Randomly zeros units → reduces co-adaptation"),
+            ("L2 Regularisation", "`weight_decay=1e-4` penalises large weights"),
+            ("Overfitting/Underfitting", "Dropout + BN balance model capacity"),
+        ], col2="Where")
         return rpt
     except Exception as e:
         return f"❌ **Error**: {e}"
@@ -1121,19 +1121,19 @@ class Orchestrator:
         rpt += f"| Knowledge base entries | {len(self.knowledge_base)} |\n"
         rpt += f"| Overall confidence | {avg:.0%} |\n"
 
-        rpt += "\n---\n### 🧠 AI/ML Concepts Demonstrated\n"
-        rpt += "| Concept | Where |\n|---------|-------|\n"
-        rpt += "| **Multi-Agent System** | 4 specialised agents coordinated |\n"
-        rpt += "| **Single Agent Framework** | `BaseAgent` class with ReAct loop |\n"
-        rpt += "| **ReAct Pattern** | Observe → Think → Act → Reflect |\n"
-        rpt += "| **Chain of Thought** | Step-by-step reasoning traces |\n"
-        rpt += "| **Tool Use / Function Calling** | Agents call ML models as tools |\n"
-        rpt += "| **RAG** | Knowledge retrieval + synthesis |\n"
-        rpt += "| **Improvement Loops** | Cross-agent validation & refinement |\n"
-        rpt += "| **Prompt Engineering** | Structured few-shot prompts for CLIP |\n"
-        rpt += "| **Zero-shot / Few-shot** | CLIP category classification |\n"
-        rpt += "| **Agentic Workflows** | Multi-phase orchestrated pipeline |\n"
-        rpt += "| **Transfer Learning** | All models use pretrained weights |\n"
+        rpt += _format_concepts_table([
+            ("Multi-Agent System", "4 specialised agents coordinated"),
+            ("Single Agent Framework", "`BaseAgent` class with ReAct loop"),
+            ("ReAct Pattern", "Observe → Think → Act → Reflect"),
+            ("Chain of Thought", "Step-by-step reasoning traces"),
+            ("Tool Use / Function Calling", "Agents call ML models as tools"),
+            ("RAG", "Knowledge retrieval + synthesis"),
+            ("Improvement Loops", "Cross-agent validation & refinement"),
+            ("Prompt Engineering", "Structured few-shot prompts for CLIP"),
+            ("Zero-shot / Few-shot", "CLIP category classification"),
+            ("Agentic Workflows", "Multi-phase orchestrated pipeline"),
+            ("Transfer Learning", "All models use pretrained weights"),
+        ], col2="Where")
         return rpt
 
 
