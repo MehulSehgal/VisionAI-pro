@@ -526,16 +526,17 @@ def clip_analyze(image: np.ndarray, labels: str, query_text: str):
 
         # ── Image-text similarity ──
         sim_rpt = ""
-        if query_text.strip():
-            ti = proc(text=[query_text], images=pil, return_tensors="pt",
+        clean_query = (query_text or "").strip()
+        if clean_query:
+            ti = proc(text=[clean_query], images=pil, return_tensors="pt",
                       padding=True).to(DEVICE)
             with torch.no_grad():
                 img_feat  = model.get_image_features(pixel_values=ti["pixel_values"])
                 txt_feat  = model.get_text_features(input_ids=ti["input_ids"],
                                                     attention_mask=ti["attention_mask"])
             sim = F.cosine_similarity(img_feat, txt_feat).item()
-            badge = "🟢 High" if sim > 0.25 else ("🟡 Moderate" if sim > 0.15 else "🔴 Low")
-            sim_rpt = f"**Similarity** to *\"{query_text}\"*: **{sim:.4f}** {badge}"
+            badge = "High" if sim > 0.25 else ("Moderate" if sim > 0.15 else "Low")
+            sim_rpt = f"**Similarity** to *\"{clean_query}\"*: **{sim:.4f}** ({badge})"
 
         rpt += _format_concepts_table([
             ("CLIP", "Contrastive Language-Image Pretraining"),
@@ -828,7 +829,8 @@ def nlp_analysis(image: np.ndarray, user_description: str = ""):
         model, proc = ModelManager.get_clip()
 
         # Auto-generate description if not provided
-        if not user_description.strip():
+        user_description = (user_description or "").strip()
+        if not user_description:
             prompts = [
                 "a photo of a person", "a photo of an animal", "a photo of food",
                 "a photo of a building", "a photo of nature", "a photo of a vehicle",
