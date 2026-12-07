@@ -1480,22 +1480,35 @@ def build_app():
     return app
 
 
+def _running_in_streamlit() -> bool:
+    """Return True when app.py is executed via `streamlit run`."""
+    try:
+        from streamlit.runtime import exists
+        return bool(exists())
+    except Exception:
+        return False
+
+
 # ═══════════════════════════════════════════════════════════════════════════════
 # MAIN ENTRY POINT
 # ═══════════════════════════════════════════════════════════════════════════════
 
 if __name__ == "__main__":
-    print("=" * 60)
-    print("  🔮 VisionAI Pro — Starting…")
-    print(f"  📱 Device : {DEVICE}")
-    print("  🌐 Models will be downloaded on first use")
-    print("  🔑 No API keys required")
-    print("=" * 60)
+    if _running_in_streamlit():
+        from streamlit_app import main as run_streamlit
+        run_streamlit()
+    else:
+        port = int(os.environ.get("PORT", os.environ.get("GRADIO_SERVER_PORT", 7860)))
+        print("=" * 60)
+        print("  VisionAI Pro — Starting Gradio server")
+        print(f"  Device : {DEVICE}")
+        print(f"  Port   : {port}")
+        print("=" * 60)
 
-    app = build_app()
-    app.launch(
-        server_name="0.0.0.0",
-        server_port=7860,
-        share=False,          # Set True for a temporary public URL
-        show_error=True,
-    )
+        app = build_app()
+        app.launch(
+            server_name="0.0.0.0",
+            server_port=port,
+            share=False,
+            show_error=True,
+        )
