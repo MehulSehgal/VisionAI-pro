@@ -287,7 +287,7 @@ def _format_concepts_table(rows: List[Tuple[str, str]],
                            col2: str = "How It's Used") -> str:
     """Format a Markdown table listing the AI/ML concepts demonstrated."""
     lines = [
-        f"\n---\n### 🧠 {heading}",
+        f"\n---\n### {heading}",
         f"| Concept | {col2} |",
         "|---------|---------------|",
     ]
@@ -323,7 +323,7 @@ def detect_objects(image: np.ndarray, confidence: float = 0.25):
                     "bbox": [round(v, 1) for v in b.xyxy[0].tolist()],
                 })
 
-        rpt  = "# 🎯 Object Detection — YOLOv8\n\n"
+        rpt  = "## Object Detection — YOLOv8\n\n"
         rpt += f"**Device**: `{DEVICE}` · **Threshold**: {confidence} · "
         rpt += f"**Detections**: {len(dets)} · **Latency**: {elapsed_ms:.1f} ms\n\n"
         if dets:
@@ -381,7 +381,7 @@ def segment_image(image: np.ndarray):
             for s, c in ranked[:3]
         )
 
-        rpt  = "# 🎨 Semantic Segmentation — Segformer\n\n"
+        rpt  = "## Semantic Segmentation — Segformer\n\n"
         rpt += f"**Resolution**: {seg_map.shape[1]}×{seg_map.shape[0]} · "
         rpt += f"**Segments**: {len(unique)} · **Latency**: {elapsed_ms:.1f} ms\n"
         rpt += f"**Dominant classes**: {top3}\n\n"
@@ -455,7 +455,7 @@ def vision_assistant(image: np.ndarray):
         edges      = cv2.Canny(gray, 50, 150)
         edge_pct   = np.sum(edges > 0) / edges.size * 100
 
-        rpt  = "# 👁️ Vision Assistant\n\n"
+        rpt  = "## Face & Emotion Analysis\n\n"
         rpt += f"**Faces detected**: {len(faces)}\n\n"
         if face_data:
             rpt += "| Face | Emotion | Confidence | Position |\n"
@@ -465,7 +465,7 @@ def vision_assistant(image: np.ndarray):
         else:
             rpt += "*No faces detected.*\n"
 
-        rpt += f"\n### 📊 Scene Statistics\n"
+        rpt += f"\n### Scene Statistics\n"
         rpt += f"- **Dimensions**: {image.shape[1]}×{image.shape[0]}\n"
         rpt += f"- **Mean Brightness**: {brightness:.1f} / 255\n"
         rpt += f"- **Contrast (σ)**: {contrast:.1f}\n"
@@ -514,7 +514,7 @@ def clip_analyze(image: np.ndarray, labels: str, query_text: str):
         probs = F.softmax(logits, dim=0).cpu().numpy()
         order = np.argsort(probs)[::-1]
 
-        rpt  = "# 🔗 CLIP Zero-Shot Classification\n\n"
+        rpt  = "## CLIP Zero-Shot Classification\n\n"
         rpt += f"**Model**: `{CLIP_MODEL_ID}`\n\n"
         rpt += "| Rank | Label | Probability | Bar |\n"
         rpt += "|------|-------|------------|-----|\n"
@@ -571,7 +571,7 @@ def vit_classify(image: np.ndarray):
         probs = F.softmax(logits, dim=0)
         top5  = torch.topk(probs, 5)
 
-        rpt  = "# 🏷️ ViT Image Classification\n\n"
+        rpt  = "## ViT Image Classification\n\n"
         rpt += f"**Model**: `{VIT_MODEL_ID}` · **Classes**: 1 000 (ImageNet)\n\n"
         rpt += "| Rank | Class | Probability |\n|------|-------|------------|\n"
         for i in range(5):
@@ -648,7 +648,7 @@ def ml_pipeline(image: np.ndarray):
         pca = PCA(n_components=min(20, X.shape[0] - 1))
         X_pca = pca.fit_transform(X)
 
-        rpt  = "# 📊 Traditional ML Pipeline\n\n"
+        rpt  = "## Traditional ML Pipeline\n\n"
         rpt += f"**Feature dim**: {X_raw.shape[1]} → PCA → {X_pca.shape[1]}\n"
         rpt += f"**Variance retained**: {sum(pca.explained_variance_ratio_):.2%}\n"
         rpt += f"**Samples**: {len(X)} (class 0: mild aug, class 1: heavy aug)\n\n"
@@ -661,7 +661,7 @@ def ml_pipeline(image: np.ndarray):
             "Random Forest":       RandomForestClassifier(n_estimators=50, max_depth=5),
         }
 
-        rpt += "### 🏆 Classifier Comparison (5-fold CV)\n\n"
+        rpt += "### Classifier Comparison (5-fold CV)\n\n"
         rpt += "| Classifier | Accuracy | Std | Bias | Variance | Diagnosis |\n"
         rpt += "|-----------|---------|-----|------|----------|----------|\n"
         for name, clf in classifiers.items():
@@ -750,7 +750,7 @@ def nn_demo(image: np.ndarray):
         total_p   = sum(p.numel() for p in model.parameters())
         trainable = sum(p.numel() for p in model.parameters() if p.requires_grad)
 
-        rpt  = "# 🧪 Neural Network Demo\n\n"
+        rpt  = "## Neural Network Demo\n\n"
         rpt += "### Architecture\n```\n" + str(model) + "\n```\n\n"
         rpt += f"**Parameters**: {total_p:,} total · {trainable:,} trainable\n\n"
 
@@ -759,7 +759,7 @@ def nn_demo(image: np.ndarray):
         with torch.no_grad():
             out = model(x)
             probs = F.softmax(out, dim=1)[0]
-        rpt += "### ⏩ Forward Pass\n"
+        rpt += "### Forward Pass\n"
         rpt += f"- Output shape: `{list(out.shape)}`\n"
         rpt += f"- Logit range: [{out.min().item():.3f}, {out.max().item():.3f}]\n"
         rpt += f"- Top class prob: {probs.max().item():.4f}\n\n"
@@ -770,7 +770,7 @@ def nn_demo(image: np.ndarray):
         criterion = nn.CrossEntropyLoss()
         target = torch.randint(0, 10, (1,)).to(DEVICE)
 
-        rpt += "### 🔄 Training Simulation (Backpropagation)\n\n"
+        rpt += "### Training Simulation (Backpropagation)\n\n"
         rpt += "| Step | Loss | Gradient Norm | Δ Loss |\n"
         rpt += "|------|------|--------------|--------|\n"
         prev = None
@@ -787,7 +787,7 @@ def nn_demo(image: np.ndarray):
             prev = lv
 
         # Activation function reference table
-        rpt += "\n### ⚡ Activation Functions Reference\n\n"
+        rpt += "\n### Activation Functions Reference\n\n"
         rpt += "| Function | Formula | Range | Issue |\n"
         rpt += "|----------|---------|-------|-------|\n"
         rpt += "| ReLU | max(0, x) | [0, ∞) | Dying neurons |\n"
@@ -846,13 +846,13 @@ def nlp_analysis(image: np.ndarray, user_description: str = ""):
 
         words = re.findall(r"[a-z0-9']+", user_description.lower())
 
-        rpt  = "# 📝 NLP & Text Analysis\n\n"
+        rpt  = "## NLP & Text Analysis\n\n"
         rpt += f"**Description**: *{user_description}*\n\n"
         rpt += f"**Tokens**: {len(words)} · **Unique**: {len(set(words))} · "
         rpt += f"**Lexical richness**: {len(set(words))/max(len(words),1):.2%}\n\n"
 
         # N-gram analysis
-        rpt += "### 🔤 N-gram Analysis\n\n"
+        rpt += "### N-gram Analysis\n\n"
         for n, label in [(1, "Unigrams"), (2, "Bigrams"), (3, "Trigrams")]:
             grams = [" ".join(words[i:i + n]) for i in range(len(words) - n + 1)]
             if grams:
@@ -861,7 +861,7 @@ def nlp_analysis(image: np.ndarray, user_description: str = ""):
                 rpt += "\n\n"
 
         # Word embeddings via CLIP text encoder
-        rpt += "### 🧬 Word Embeddings (CLIP Text Encoder)\n\n"
+        rpt += "### Word Embeddings (CLIP Text Encoder)\n\n"
         unique_words = list(set(words))[:10]
         if len(unique_words) >= 2:
             inp = proc(text=unique_words, return_tensors="pt", padding=True).to(DEVICE)
@@ -1111,7 +1111,7 @@ class Orchestrator:
         rpt += "- 🔗 Cross-agent consistency check: **passed**\n\n"
 
         # ── Phase 4: Final Summary ──
-        rpt += "---\n## 📋 Final Summary\n\n"
+        rpt += "---\n## Final Summary\n\n"
         avg = np.mean([o.confidence for o in outputs]) if outputs else 0
         tot = sum(len(o.chain) for o in outputs)
         rpt += f"| Metric | Value |\n|--------|-------|\n"
@@ -1187,7 +1187,7 @@ def process_video(video_path: str, confidence: float = 0.30, max_seconds: int = 
             cap.release()
             writer.release()
 
-        rpt  = "# 🎬 Video Understanding\n\n"
+        rpt  = "## Video Understanding\n\n"
         rpt += f"**Resolution**: {w}×{h} · **FPS**: {fps} · "
         rpt += f"**Frames**: {idx}/{total} · **Analysed**: {analysed}\n\n"
         if obj_freq:
