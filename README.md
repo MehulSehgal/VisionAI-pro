@@ -369,6 +369,8 @@ Available endpoints:
 python -m unittest discover -s tests -v
 ```
 
+Covers image normalisation (`_to_rgb`, `_to_pil`), `ModelManager` cache helpers, `VisionCNN` forward/backward passes, `nn_demo`, `Orchestrator` fault tolerance, and video input validation.
+
 ---
 
 ## 🤝 Contributing
