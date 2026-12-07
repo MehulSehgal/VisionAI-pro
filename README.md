@@ -369,7 +369,13 @@ Available endpoints:
 python -m unittest discover -s tests -v
 ```
 
-Covers image normalisation (`_to_rgb`, `_to_pil`), `ModelManager` cache helpers, `VisionCNN` forward/backward passes, `nn_demo`, `Orchestrator` fault tolerance, and video input validation.
+Covers image normalisation (`_to_rgb`, `_to_pil`), `ModelManager` cache helpers, `VisionCNN` forward/backward passes, `nn_demo`, `Orchestrator` fault tolerance, video input validation, and Streamlit runtime detection.
+
+---
+
+## ☁️ Streamlit Cloud Deployment
+
+Both `streamlit_app.py` (recommended) and `app.py` (auto-detects Streamlit runtime) work as the **Main file path** on Streamlit Community Cloud. `packages.txt` and `requirements.txt` include `libgl1`, `libglib2.0-0`, and `opencv-python-headless` for headless Linux containers.
 
 ---
 
