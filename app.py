@@ -1161,6 +1161,9 @@ def process_video(video_path: str, confidence: float = 0.30, max_seconds: int = 
         w      = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
         h      = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
         total  = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
+        if w <= 0 or h <= 0:
+            cap.release()
+            return "Invalid video stream (zero frame dimensions).", None
         sample = max(1, fps // 3)
 
         tmp_file = tempfile.NamedTemporaryFile(suffix=".mp4", delete=False)
