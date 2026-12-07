@@ -779,7 +779,7 @@ def nn_demo(image: np.ndarray):
                         for p in model.parameters() if p.grad is not None) ** 0.5
             opt.step()
             lv = loss.item()
-            delta = f"{lv - prev:+.4f}" if prev else "—"
+            delta = f"{lv - prev:+.4f}" if prev is not None else "—"
             rpt += f"| {step} | {lv:.4f} | {gnorm:.3f} | {delta} |\n"
             prev = lv
 
