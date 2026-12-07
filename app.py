@@ -614,43 +614,39 @@ def ml_pipeline(image: np.ndarray):
         pil   = _to_pil(image)
         extractor = ModelManager.get_feature_extractor()
 
-        base_tf = transforms.Compose([
-            transforms.Resize((224, 224)),
-            transforms.ToTensor(),
-            transforms.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225]),
-        ])
-
-        def _augment(pil_img, heavy=False):
-            """Return a transform with random augmentation."""
-            ops = [transforms.RandomResizedCrop(224, scale=(0.5 if heavy else 0.8, 1.0)),
-                   transforms.RandomHorizontalFlip()]
+        def _build_transform(heavy: bool = False):
+            """Build an augmentation pipeline for mild or heavy transforms."""
+            ops = [
+                transforms.RandomResizedCrop(224, scale=(0.5 if heavy else 0.8, 1.0)),
+                transforms.RandomHorizontalFlip(),
+            ]
             if heavy:
-                ops += [transforms.RandomRotation(30),
-                        transforms.ColorJitter(0.4, 0.4, 0.4, 0.15)]
-            ops += [transforms.ToTensor(),
-                    transforms.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225])]
-            return transforms.Compose(ops)(pil_img)
+                ops += [
+                    transforms.RandomRotation(30),
+                    transforms.ColorJitter(0.4, 0.4, 0.4, 0.15),
+                ]
+            ops += [
+                transforms.ToTensor(),
+                transforms.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225]),
+            ]
+            return transforms.Compose(ops)
+
+        mild_tf = _build_transform(heavy=False)
+        heavy_tf = _build_transform(heavy=True)
 
         # Create 2-class dataset: mild augmentations (0) vs heavy augmentations (1)
-        feats, labels = [], []
-        for _ in range(25):
-            t = _augment(pil, heavy=False).unsqueeze(0).to(DEVICE)
-            with torch.no_grad():
-                feats.append(extractor(t).squeeze().cpu().numpy())
-            labels.append(0)
-        for _ in range(25):
-            t = _augment(pil, heavy=True).unsqueeze(0).to(DEVICE)
-            with torch.no_grad():
-                feats.append(extractor(t).squeeze().cpu().numpy())
-            labels.append(1)
+        tensors = [mild_tf(pil) for _ in range(25)] + [heavy_tf(pil) for _ in range(25)]
+        batch = torch.stack(tensors).to(DEVICE)
+        with torch.no_grad():
+            X_raw = extractor(batch).flatten(1).cpu().numpy()
+        y = np.array([0] * 25 + [1] * 25)
 
-        X, y = np.array(feats), np.array(labels)
-        X = StandardScaler().fit_transform(X)
+        X = StandardScaler().fit_transform(X_raw)
         pca = PCA(n_components=min(20, X.shape[0] - 1))
         X_pca = pca.fit_transform(X)
 
         rpt  = "# 📊 Traditional ML Pipeline\n\n"
-        rpt += f"**Feature dim**: {feats[0].shape[0]} → PCA → {X_pca.shape[1]}\n"
+        rpt += f"**Feature dim**: {X_raw.shape[1]} → PCA → {X_pca.shape[1]}\n"
         rpt += f"**Variance retained**: {sum(pca.explained_variance_ratio_):.2%}\n"
         rpt += f"**Samples**: {len(X)} (class 0: mild aug, class 1: heavy aug)\n\n"
 
