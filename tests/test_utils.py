@@ -1,5 +1,6 @@
 import unittest
 import numpy as np
+import torch
 
 import app
 
@@ -12,6 +13,14 @@ class DummyAgent(app.BaseAgent):
     def act(self, image):
         self._log(app.Phase.ACT, "Running dummy tool", "ok")
         return self._findings
+
+
+class FailingAgent(app.BaseAgent):
+    def __init__(self):
+        super().__init__("Failing Agent")
+
+    def act(self, image):
+        raise RuntimeError("simulated failure")
 
 
 class TestUtils(unittest.TestCase):
@@ -63,6 +72,35 @@ class TestUtils(unittest.TestCase):
         self.assertEqual(out.confidence, 0.85)
         self.assertGreaterEqual(out.duration_ms, 0.0)
         self.assertEqual(len(out.chain), 4)
+
+    def test_vision_cnn_forward_and_backward(self):
+        model = app.VisionCNN(num_classes=10)
+        x = torch.randn(2, 3, 64, 64)
+        out = model(x)
+        self.assertEqual(tuple(out.shape), (2, 10))
+        loss = out.sum()
+        loss.backward()
+        has_grads = any(p.grad is not None for p in model.parameters())
+        self.assertTrue(has_grads)
+
+    def test_nn_demo_report(self):
+        img = np.random.randint(0, 255, (64, 64, 3), dtype=np.uint8)
+        rpt = app.nn_demo(img)
+        self.assertIn("Neural Network Demo", rpt)
+        self.assertIn("Training Simulation", rpt)
+
+    def test_orchestrator_handles_failing_agent(self):
+        orch = app.Orchestrator()
+        orch.agents = [DummyAgent({"objects": [{"class": "car", "conf": 0.9}]}), FailingAgent()]
+        rpt = orch.run(np.zeros((16, 16, 3), dtype=np.uint8))
+        self.assertIn("Dummy Agent", rpt)
+        self.assertIn("Failing Agent", rpt)
+        self.assertIn("Final Summary", rpt)
+
+    def test_process_video_empty_path(self):
+        msg, out = app.process_video("")
+        self.assertIsNone(out)
+        self.assertIn("Please upload a video", msg)
 
 
 if __name__ == "__main__":
