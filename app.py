@@ -95,7 +95,6 @@ def _get_device() -> str:
         return "mps"
     return "cpu"
 
-
 DEVICE = _get_device()
 
 # Model identifiers (all open-source, no API keys required)
