@@ -17,6 +17,7 @@ from app import (
     ml_pipeline,
     nn_demo,
     nlp_analysis,
+    run_multi_agent,
     segment_image,
     vision_assistant,
     vit_classify,
@@ -528,6 +529,45 @@ def _render_nlp_embeddings() -> None:
         st.markdown(result)
 
 
+def _render_multi_agent() -> None:
+    input_col, settings_col, results_col = _step_columns()
+    with _step_card(input_col, "1. Add an image", "step-input"):
+        image = _image_uploader("agent-image")
+
+    with _step_card(settings_col, "2. Run the agent team", "step-settings"):
+        st.caption("Coordinate the existing detection, segmentation, CLIP, and ViT agents.")
+        run = st.button(
+            "Run agent pipeline",
+            type="primary",
+            key="agents-run",
+            disabled=image is None,
+            width="stretch",
+        )
+    if run and image is not None:
+        _store_result(
+            "multi-agent",
+            lambda: run_multi_agent(image),
+            "Running the vision agents...",
+        )
+
+    result = st.session_state.get("result-multi-agent")
+    with _step_card(results_col, "3. Review agent findings", "step-results"):
+        if result is None:
+            st.markdown(
+                '<div class="vision-empty-state">Your agent findings appear here.</div>',
+                unsafe_allow_html=True,
+            )
+        else:
+            error = _result_error(result)
+            if error:
+                st.error(error)
+            else:
+                st.success("Agent analysis complete. Full findings are below.")
+
+    if result is not None and not _result_error(result):
+        st.markdown(result)
+
+
 def main() -> None:
     st.set_page_config(
         page_title="VisionAI Pro",
@@ -564,6 +604,8 @@ def main() -> None:
         _render_cnn_inspector()
     elif selected_tool == "NLP & Embeddings":
         _render_nlp_embeddings()
+    elif selected_tool == "Multi-Agent":
+        _render_multi_agent()
 
 
 if __name__ == "__main__":
