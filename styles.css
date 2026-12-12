@@ -13,8 +13,23 @@
 
 html,
 body,
-[class^="st-"],
-[class*=" st-"] {
+[data-testid="stAppViewContainer"] {
+  font-family: "Manrope", sans-serif;
+}
+
+[data-testid="stAppViewContainer"] p,
+[data-testid="stAppViewContainer"] h1,
+[data-testid="stAppViewContainer"] h2,
+[data-testid="stAppViewContainer"] h3,
+[data-testid="stAppViewContainer"] h4,
+[data-testid="stAppViewContainer"] label,
+[data-testid="stAppViewContainer"] li,
+[data-testid="stAppViewContainer"] td,
+[data-testid="stAppViewContainer"] th,
+button,
+input,
+textarea,
+select {
   font-family: "Manrope", sans-serif;
 }
 
@@ -26,15 +41,47 @@ body,
 .st-key-step-input,
 .st-key-step-settings,
 .st-key-step-results {
+  box-sizing: border-box;
   height: 100%;
+  width: 100%;
   padding: 24px;
   border: 1px solid var(--vision-border);
   border-radius: 16px;
   background: var(--vision-surface);
 }
 
+[data-testid="stLayoutWrapper"]:has(> .st-key-step-input),
+[data-testid="stLayoutWrapper"]:has(> .st-key-step-settings),
+[data-testid="stLayoutWrapper"]:has(> .st-key-step-results) {
+  display: flex;
+  flex: 1 1 0%;
+}
+
+.st-key-step-input,
+.st-key-step-settings,
+.st-key-step-results {
+  flex: 1 1 auto;
+}
+
 .st-key-tool-navigation [data-testid="stPills"] {
   gap: 8px;
+}
+
+.st-key-tool-navigation [role="radio"] {
+  border: 1px solid var(--vision-border);
+  border-radius: 999px;
+  background: var(--vision-surface);
+  color: var(--vision-text);
+}
+
+.st-key-tool-navigation [role="radio"][aria-checked="true"] {
+  border-color: var(--vision-primary);
+  background: var(--vision-primary);
+  color: #ffffff;
+}
+
+.st-key-tool-navigation [role="radio"] * {
+  color: inherit;
 }
 
 .st-key-step-input [data-testid="stFileUploaderDropzone"] {
@@ -52,6 +99,14 @@ body,
 .stButton button[kind="primary"],
 .stDownloadButton button[kind="primary"] {
   background: var(--vision-primary);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.stButton button[kind="primary"]:disabled {
+  background: var(--vision-primary);
+  color: #ffffff;
+  opacity: 0.62;
 }
 
 .vision-header {
