@@ -3,7 +3,9 @@
 
 from contextlib import contextmanager
 from io import BytesIO
+import os
 from pathlib import Path
+import tempfile
 
 import numpy as np
 import streamlit as st
@@ -17,6 +19,7 @@ from app import (
     ml_pipeline,
     nn_demo,
     nlp_analysis,
+    process_video,
     run_multi_agent,
     segment_image,
     vision_assistant,
@@ -165,6 +168,8 @@ def _store_result(key: str, action, spinner_text: str) -> None:
 def _result_error(result) -> str | None:
     if isinstance(result, dict) and "error" in result:
         return str(result["error"])
+    if isinstance(result, dict):
+        return _result_error(result.get("report"))
     values = result if isinstance(result, (tuple, list)) else (result,)
     for value in values:
         if isinstance(value, str) and "❌" in value:
@@ -176,6 +181,23 @@ def _image_download(image: np.ndarray) -> bytes:
     buffer = BytesIO()
     Image.fromarray(image).save(buffer, format="PNG")
     return buffer.getvalue()
+
+
+def _process_video_upload(uploaded, confidence: float, max_seconds: int) -> dict:
+    suffix = Path(uploaded.name).suffix or ".mp4"
+    input_path = None
+    output_path = None
+    try:
+        with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as temp_input:
+            temp_input.write(uploaded.getvalue())
+            input_path = temp_input.name
+        report, output_path = process_video(input_path, confidence, max_seconds)
+        video_bytes = Path(output_path).read_bytes() if output_path and Path(output_path).is_file() else None
+        return {"report": report, "video": video_bytes}
+    finally:
+        for path in (input_path, output_path):
+            if path and os.path.exists(path):
+                os.remove(path)
 
 
 def _render_object_detection() -> None:
@@ -568,6 +590,76 @@ def _render_multi_agent() -> None:
         st.markdown(result)
 
 
+def _render_video() -> None:
+    input_col, settings_col, results_col = _step_columns()
+    with _step_card(input_col, "1. Add a video", "step-input"):
+        uploaded = st.file_uploader(
+            "Upload a video",
+            type=["mp4", "mov", "avi", "mkv"],
+            key="video-upload",
+        )
+        if uploaded is not None:
+            st.video(uploaded.getvalue())
+
+    with _step_card(settings_col, "2. Set processing options", "step-settings"):
+        confidence = st.slider(
+            "Confidence threshold",
+            min_value=0.10,
+            max_value=0.90,
+            value=0.30,
+            step=0.05,
+            key="video-confidence",
+        )
+        max_seconds = st.slider(
+            "Maximum duration (seconds)",
+            min_value=5,
+            max_value=60,
+            value=15,
+            step=5,
+            key="video-duration",
+        )
+        run = st.button(
+            "Process video",
+            type="primary",
+            key="video-run",
+            disabled=uploaded is None,
+            width="stretch",
+        )
+    if run and uploaded is not None:
+        _store_result(
+            "video",
+            lambda: _process_video_upload(uploaded, confidence, max_seconds),
+            "Processing sampled video frames...",
+        )
+
+    result = st.session_state.get("result-video")
+    with _step_card(results_col, "3. Review video results", "step-results"):
+        if result is None:
+            st.markdown(
+                '<div class="vision-empty-state">Your annotated video appears here.</div>',
+                unsafe_allow_html=True,
+            )
+        else:
+            error = _result_error(result)
+            if error:
+                st.error(error)
+            elif result.get("video"):
+                st.video(result["video"])
+                st.download_button(
+                    "Download result",
+                    data=result["video"],
+                    file_name="visionai-video.mp4",
+                    mime="video/mp4",
+                    type="primary",
+                    width="stretch",
+                )
+            elif result.get("report"):
+                st.warning(result["report"])
+
+    if result is not None and result.get("report") and not _result_error(result):
+        st.markdown(result["report"])
+
+
 def main() -> None:
     st.set_page_config(
         page_title="VisionAI Pro",
@@ -606,6 +698,8 @@ def main() -> None:
         _render_nlp_embeddings()
     elif selected_tool == "Multi-Agent":
         _render_multi_agent()
+    elif selected_tool == "Video":
+        _render_video()
 
 
 if __name__ == "__main__":
