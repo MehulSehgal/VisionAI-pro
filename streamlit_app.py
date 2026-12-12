@@ -9,7 +9,14 @@ import numpy as np
 import streamlit as st
 from PIL import Image
 
-from app import DEVICE, ModelManager, detect_objects, segment_image, vision_assistant
+from app import (
+    DEVICE,
+    ModelManager,
+    clip_analyze,
+    detect_objects,
+    segment_image,
+    vision_assistant,
+)
 
 
 TOOLS = [
@@ -304,6 +311,58 @@ def _render_face_emotion() -> None:
         st.markdown(result[1])
 
 
+def _render_clip() -> None:
+    input_col, settings_col, results_col = _step_columns()
+    with _step_card(input_col, "1. Add an image", "step-input"):
+        image = _image_uploader("clip-image")
+
+    with _step_card(settings_col, "2. Set labels and query", "step-settings"):
+        labels = st.text_input(
+            "Candidate labels",
+            value="cat, dog, bird, car, building, person, food, nature",
+            key="clip-labels",
+            help="Separate candidate categories with commas.",
+        )
+        query = st.text_input(
+            "Similarity query (optional)",
+            placeholder="A street scene at dusk",
+            key="clip-query",
+        )
+        run = st.button(
+            "Run CLIP analysis",
+            type="primary",
+            key="clip-run",
+            disabled=image is None,
+            width="stretch",
+        )
+    if run and image is not None:
+        _store_result(
+            "clip",
+            lambda: clip_analyze(image, labels, query),
+            "Comparing image and text...",
+        )
+
+    result = st.session_state.get("result-clip")
+    with _step_card(results_col, "3. Review predictions", "step-results"):
+        if result is None:
+            st.markdown(
+                '<div class="vision-empty-state">Your ranked labels appear here.</div>',
+                unsafe_allow_html=True,
+            )
+        else:
+            error = _result_error(result)
+            if error:
+                st.error(error)
+            elif isinstance(result, (tuple, list)) and len(result) == 3:
+                top, _, similarity = result
+                st.markdown(top)
+                if similarity:
+                    st.markdown(similarity)
+
+    if result is not None and not _result_error(result):
+        st.markdown(result[1])
+
+
 def main() -> None:
     st.set_page_config(
         page_title="VisionAI Pro",
@@ -330,6 +389,8 @@ def main() -> None:
         _render_segmentation()
     elif selected_tool == "Face & Emotion":
         _render_face_emotion()
+    elif selected_tool == "CLIP Zero-Shot":
+        _render_clip()
 
 
 if __name__ == "__main__":
