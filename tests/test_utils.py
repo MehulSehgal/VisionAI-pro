@@ -66,6 +66,13 @@ class TestUtils(unittest.TestCase):
         self.assertEqual(cleared, 1)
         self.assertEqual(app.ModelManager.loaded_models(), [])
 
+    def test_face_cascade_loads(self):
+        cascade = app.ModelManager.get_face_cascade()
+        try:
+            self.assertFalse(cascade.empty())
+        finally:
+            app.ModelManager._cache.pop("face", None)
+
     def test_base_agent_lifecycle(self):
         agent = DummyAgent({"objects": ["cat"]})
         out = agent.run(np.zeros((8, 8, 3), dtype=np.uint8))
