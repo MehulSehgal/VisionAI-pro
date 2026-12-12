@@ -15,6 +15,7 @@ from app import (
     clip_analyze,
     detect_objects,
     ml_pipeline,
+    nn_demo,
     segment_image,
     vision_assistant,
     vit_classify,
@@ -443,6 +444,45 @@ def _render_ml_pipeline() -> None:
         st.markdown(result)
 
 
+def _render_cnn_inspector() -> None:
+    input_col, settings_col, results_col = _step_columns()
+    with _step_card(input_col, "1. Add an image", "step-input"):
+        image = _image_uploader("cnn-image")
+
+    with _step_card(settings_col, "2. Inspect the network", "step-settings"):
+        st.caption("Run the existing CNN forward pass and training demonstration.")
+        run = st.button(
+            "Inspect CNN",
+            type="primary",
+            key="cnn-run",
+            disabled=image is None,
+            width="stretch",
+        )
+    if run and image is not None:
+        _store_result(
+            "cnn-inspector",
+            lambda: nn_demo(image),
+            "Running the CNN forward and backward pass...",
+        )
+
+    result = st.session_state.get("result-cnn-inspector")
+    with _step_card(results_col, "3. Review network output", "step-results"):
+        if result is None:
+            st.markdown(
+                '<div class="vision-empty-state">Your network inspection appears here.</div>',
+                unsafe_allow_html=True,
+            )
+        else:
+            error = _result_error(result)
+            if error:
+                st.error(error)
+            else:
+                st.success("Network inspection complete. Detailed trace is below.")
+
+    if result is not None and not _result_error(result):
+        st.markdown(result)
+
+
 def main() -> None:
     st.set_page_config(
         page_title="VisionAI Pro",
@@ -475,6 +515,8 @@ def main() -> None:
         _render_vit()
     elif selected_tool == "ML Pipeline":
         _render_ml_pipeline()
+    elif selected_tool == "CNN Inspector":
+        _render_cnn_inspector()
 
 
 if __name__ == "__main__":
