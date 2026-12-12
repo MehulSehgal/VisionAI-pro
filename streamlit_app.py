@@ -9,7 +9,7 @@ import numpy as np
 import streamlit as st
 from PIL import Image
 
-from app import DEVICE, ModelManager, detect_objects, segment_image
+from app import DEVICE, ModelManager, detect_objects, segment_image, vision_assistant
 
 
 TOOLS = [
@@ -264,6 +264,46 @@ def _render_segmentation() -> None:
         st.markdown(result[2])
 
 
+def _render_face_emotion() -> None:
+    input_col, settings_col, results_col = _step_columns()
+    with _step_card(input_col, "1. Add a portrait", "step-input"):
+        image = _image_uploader("face-image")
+
+    with _step_card(settings_col, "2. Run face analysis", "step-settings"):
+        st.caption("Face locations, expression estimates, and scene statistics are computed locally.")
+        run = st.button(
+            "Analyze faces",
+            type="primary",
+            key="face-run",
+            disabled=image is None,
+            width="stretch",
+        )
+    if run and image is not None:
+        _store_result(
+            "face-emotion",
+            lambda: vision_assistant(image),
+            "Detecting faces and expressions...",
+        )
+
+    result = st.session_state.get("result-face-emotion")
+    with _step_card(results_col, "3. Review analysis", "step-results"):
+        if result is None:
+            st.markdown(
+                '<div class="vision-empty-state">Your face analysis appears here.</div>',
+                unsafe_allow_html=True,
+            )
+        else:
+            error = _result_error(result)
+            if error:
+                st.error(error)
+            elif isinstance(result, (tuple, list)) and len(result) == 2:
+                annotated, _ = result
+                st.image(annotated, caption="Face analysis", width="stretch")
+
+    if result is not None and not _result_error(result):
+        st.markdown(result[1])
+
+
 def main() -> None:
     st.set_page_config(
         page_title="VisionAI Pro",
@@ -288,6 +328,8 @@ def main() -> None:
         _render_object_detection()
     elif selected_tool == "Segmentation":
         _render_segmentation()
+    elif selected_tool == "Face & Emotion":
+        _render_face_emotion()
 
 
 if __name__ == "__main__":
