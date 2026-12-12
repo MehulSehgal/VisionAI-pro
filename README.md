@@ -117,16 +117,17 @@ source venv/bin/activate        # macOS / Linux
 # 3. Install dependencies
 pip install -r requirements.txt
 
-# 4. Launch the application
-python app.py
+# 4. Launch the guided Streamlit interface
+streamlit run streamlit_app.py
 ```
 
-The app will start at **http://localhost:7860**. Models are downloaded automatically on first use.
+The guided interface opens in your browser. Models are downloaded automatically on first use.
+To launch the Gradio interface instead, run `python app.py`.
 
 ### Quick Launch (one command)
 
 ```bash
-pip install -r requirements.txt && python app.py
+pip install -r requirements.txt && streamlit run streamlit_app.py
 ```
 
 ---
@@ -136,7 +137,7 @@ pip install -r requirements.txt && python app.py
 ```
 ┌─────────────────────────────────────────────────────────┐
 │                    🔮 VisionAI Pro                       │
-│                  Gradio Web Interface                    │
+│          Streamlit UI / Gradio Web Interface              │
 │  ┌──────┬──────┬──────┬──────┬──────┬──────┬──────┐    │
 │  │ YOLO │ Seg  │ Face │ CLIP │ ViT  │  ML  │Agent │    │
 │  │  Det │ment  │Emot. │ VLM  │Class │Pipe. │Multi │    │
@@ -157,10 +158,14 @@ pip install -r requirements.txt && python app.py
 
 ```
 visionai-pro/
-├── app.py              # Single-file application (all code)
-├── requirements.txt    # Python dependencies
-├── README.md           # This file
-└── .gitignore          # Git ignore rules
+├── .streamlit/
+│   └── config.toml      # Streamlit theme
+├── app.py               # Model, inference, and Gradio functions
+├── streamlit_app.py     # Guided Streamlit interface
+├── styles.css           # Streamlit UI styles
+├── requirements.txt     # Python dependencies
+├── README.md            # This file
+└── .gitignore           # Git ignore rules
 ```
 
 ### Model Details
