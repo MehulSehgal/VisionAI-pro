@@ -9,7 +9,7 @@ import numpy as np
 import streamlit as st
 from PIL import Image
 
-from app import DEVICE, ModelManager, detect_objects
+from app import DEVICE, ModelManager, detect_objects, segment_image
 
 
 TOOLS = [
@@ -223,6 +223,47 @@ def _render_object_detection() -> None:
         st.markdown(result[1])
 
 
+def _render_segmentation() -> None:
+    input_col, settings_col, results_col = _step_columns()
+    with _step_card(input_col, "1. Add an image", "step-input"):
+        image = _image_uploader("segmentation-image")
+
+    with _step_card(settings_col, "2. Configure segmentation", "step-settings"):
+        st.caption("Use the pretrained Segformer model to label scene regions.")
+        run = st.button(
+            "Run segmentation",
+            type="primary",
+            key="segmentation-run",
+            disabled=image is None,
+            width="stretch",
+        )
+    if run and image is not None:
+        _store_result(
+            "segmentation",
+            lambda: segment_image(image),
+            "Segmenting the scene...",
+        )
+
+    result = st.session_state.get("result-segmentation")
+    with _step_card(results_col, "3. Review segments", "step-results"):
+        if result is None:
+            st.markdown(
+                '<div class="vision-empty-state">Your segmentation map appears here.</div>',
+                unsafe_allow_html=True,
+            )
+        else:
+            error = _result_error(result)
+            if error:
+                st.error(error)
+            elif isinstance(result, (tuple, list)) and len(result) == 3:
+                seg_map, overlay, _ = result
+                st.image(seg_map, caption="Class mask", width="stretch")
+                st.image(overlay, caption="Overlay", width="stretch")
+
+    if result is not None and not _result_error(result):
+        st.markdown(result[2])
+
+
 def main() -> None:
     st.set_page_config(
         page_title="VisionAI Pro",
@@ -245,6 +286,8 @@ def main() -> None:
 
     if selected_tool == "Object Detection":
         _render_object_detection()
+    elif selected_tool == "Segmentation":
+        _render_segmentation()
 
 
 if __name__ == "__main__":
