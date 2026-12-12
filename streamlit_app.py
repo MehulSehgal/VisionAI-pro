@@ -14,6 +14,7 @@ from app import (
     ModelManager,
     clip_analyze,
     detect_objects,
+    ml_pipeline,
     segment_image,
     vision_assistant,
     vit_classify,
@@ -403,6 +404,45 @@ def _render_vit() -> None:
         st.markdown(result[1])
 
 
+def _render_ml_pipeline() -> None:
+    input_col, settings_col, results_col = _step_columns()
+    with _step_card(input_col, "1. Add an image", "step-input"):
+        image = _image_uploader("ml-image")
+
+    with _step_card(settings_col, "2. Run the benchmark", "step-settings"):
+        st.caption("Extract image features and compare the existing classifier pipeline.")
+        run = st.button(
+            "Run ML benchmark",
+            type="primary",
+            key="ml-run",
+            disabled=image is None,
+            width="stretch",
+        )
+    if run and image is not None:
+        _store_result(
+            "ml-pipeline",
+            lambda: ml_pipeline(image),
+            "Extracting features and comparing classifiers...",
+        )
+
+    result = st.session_state.get("result-ml-pipeline")
+    with _step_card(results_col, "3. Review benchmark", "step-results"):
+        if result is None:
+            st.markdown(
+                '<div class="vision-empty-state">Your classifier comparison appears here.</div>',
+                unsafe_allow_html=True,
+            )
+        else:
+            error = _result_error(result)
+            if error:
+                st.error(error)
+            else:
+                st.success("Benchmark complete. Detailed results are below.")
+
+    if result is not None and not _result_error(result):
+        st.markdown(result)
+
+
 def main() -> None:
     st.set_page_config(
         page_title="VisionAI Pro",
@@ -433,6 +473,8 @@ def main() -> None:
         _render_clip()
     elif selected_tool == "ViT Classifier":
         _render_vit()
+    elif selected_tool == "ML Pipeline":
+        _render_ml_pipeline()
 
 
 if __name__ == "__main__":
