@@ -7,7 +7,9 @@ torch>=2.0.0
 torchvision>=0.15.0
 
 # Computer Vision
-opencv-python-headless>=4.8.0
+# CascadeClassifier is not available in OpenCV 5; Ultralytics also installs opencv-python.
+opencv-python>=4.8.0,<5.0.0
+opencv-python-headless>=4.8.0,<5.0.0
 Pillow>=10.0.0
 ultralytics>=8.0.0
 
