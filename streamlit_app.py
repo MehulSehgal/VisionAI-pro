@@ -16,6 +16,7 @@ from app import (
     detect_objects,
     ml_pipeline,
     nn_demo,
+    nlp_analysis,
     segment_image,
     vision_assistant,
     vit_classify,
@@ -483,6 +484,50 @@ def _render_cnn_inspector() -> None:
         st.markdown(result)
 
 
+def _render_nlp_embeddings() -> None:
+    input_col, settings_col, results_col = _step_columns()
+    with _step_card(input_col, "1. Add an image", "step-input"):
+        image = _image_uploader("nlp-image")
+
+    with _step_card(settings_col, "2. Add text and analyze", "step-settings"):
+        description = st.text_input(
+            "Description (optional)",
+            placeholder="A busy street with cars and pedestrians",
+            key="nlp-description",
+            help="Leave blank to use the existing automatic image description.",
+        )
+        run = st.button(
+            "Analyze text",
+            type="primary",
+            key="nlp-run",
+            disabled=image is None,
+            width="stretch",
+        )
+    if run and image is not None:
+        _store_result(
+            "nlp-embeddings",
+            lambda: nlp_analysis(image, description),
+            "Computing n-grams and text embeddings...",
+        )
+
+    result = st.session_state.get("result-nlp-embeddings")
+    with _step_card(results_col, "3. Review text analysis", "step-results"):
+        if result is None:
+            st.markdown(
+                '<div class="vision-empty-state">Your text analysis appears here.</div>',
+                unsafe_allow_html=True,
+            )
+        else:
+            error = _result_error(result)
+            if error:
+                st.error(error)
+            else:
+                st.success("Text analysis complete. Detailed results are below.")
+
+    if result is not None and not _result_error(result):
+        st.markdown(result)
+
+
 def main() -> None:
     st.set_page_config(
         page_title="VisionAI Pro",
@@ -517,6 +562,8 @@ def main() -> None:
         _render_ml_pipeline()
     elif selected_tool == "CNN Inspector":
         _render_cnn_inspector()
+    elif selected_tool == "NLP & Embeddings":
+        _render_nlp_embeddings()
 
 
 if __name__ == "__main__":
