@@ -16,6 +16,7 @@ from app import (
     detect_objects,
     segment_image,
     vision_assistant,
+    vit_classify,
 )
 
 
@@ -363,6 +364,45 @@ def _render_clip() -> None:
         st.markdown(result[1])
 
 
+def _render_vit() -> None:
+    input_col, settings_col, results_col = _step_columns()
+    with _step_card(input_col, "1. Add an image", "step-input"):
+        image = _image_uploader("vit-image")
+
+    with _step_card(settings_col, "2. Run classification", "step-settings"):
+        st.caption("Rank the image against the model's ImageNet categories.")
+        run = st.button(
+            "Classify image",
+            type="primary",
+            key="vit-run",
+            disabled=image is None,
+            width="stretch",
+        )
+    if run and image is not None:
+        _store_result(
+            "vit",
+            lambda: vit_classify(image),
+            "Classifying with ViT...",
+        )
+
+    result = st.session_state.get("result-vit")
+    with _step_card(results_col, "3. Review classification", "step-results"):
+        if result is None:
+            st.markdown(
+                '<div class="vision-empty-state">Your top prediction appears here.</div>',
+                unsafe_allow_html=True,
+            )
+        else:
+            error = _result_error(result)
+            if error:
+                st.error(error)
+            elif isinstance(result, (tuple, list)) and len(result) == 2:
+                st.markdown(result[0])
+
+    if result is not None and not _result_error(result):
+        st.markdown(result[1])
+
+
 def main() -> None:
     st.set_page_config(
         page_title="VisionAI Pro",
@@ -391,6 +431,8 @@ def main() -> None:
         _render_face_emotion()
     elif selected_tool == "CLIP Zero-Shot":
         _render_clip()
+    elif selected_tool == "ViT Classifier":
+        _render_vit()
 
 
 if __name__ == "__main__":
