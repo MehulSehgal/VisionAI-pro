@@ -4,7 +4,6 @@
 ║                        🔮 VisionAI Pro v1.0                                ║
 ║           Comprehensive Computer Vision & AI Analysis Platform             ║
 ╚══════════════════════════════════════════════════════════════════════════════╝
-
 A unified platform demonstrating state-of-the-art AI/ML techniques:
 
 COMPUTER VISION:
