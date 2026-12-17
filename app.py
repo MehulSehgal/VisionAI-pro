@@ -158,7 +158,6 @@ class ModelManager:
     def loaded_models(cls) -> List[str]:
         """Return the keys of all currently cached models."""
         return sorted(cls._cache.keys())
-
     @classmethod
     def clear_cache(cls) -> int:
         """Release cached models and free GPU/MPS memory where available."""
