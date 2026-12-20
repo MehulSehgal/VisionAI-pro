@@ -5,7 +5,6 @@ from streamlit.testing.v1 import AppTest
 
 from streamlit_app import TOOLS
 
-
 APP_PATH = Path(__file__).parents[1] / "streamlit_app.py"
 
 
