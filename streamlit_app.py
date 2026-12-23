@@ -25,7 +25,6 @@ from app import (
     vit_classify,
 )
 
-
 TOOLS = [
     "Object Detection",
     "Segmentation",
